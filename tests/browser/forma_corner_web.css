@@ -1,0 +1,17 @@
+html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, sans-serif; background: #f3f1ed; color: #222; }
+#stage { position: absolute; inset: 0; overflow: hidden; }
+/* the renderer only sets the drawing-buffer size; the CSS size follows the stage (as on the site) */
+#stage canvas { display: block; width: 100%; height: 100%; }
+/* still-frame supersampled image, laid exactly over the WebGL canvas */
+#stage canvas.ssaa { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+#panel { position: absolute; left: 12px; top: 12px; max-width: 380px; background: rgba(255, 255, 255, .92);
+         border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 6px rgba(0, 0, 0, .12); }
+#panel h1 { font-size: 14px; margin: 0 0 6px; }
+#panel .row { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; align-items: center; }
+#panel button { font: inherit; padding: 3px 8px; border: 1px solid #bbb; border-radius: 4px; background: #fff; cursor: pointer; }
+#panel button[aria-pressed="true"] { background: #222; color: #fff; border-color: #222; }
+#panel button.sw { width: 22px; height: 22px; padding: 0; border-radius: 50%; }
+#panel button.sw[aria-pressed="true"] { outline: 2px solid #222; outline-offset: 2px; }
+#stats { font: 12px/1.35 ui-monospace, monospace; white-space: pre-wrap; margin: 6px 0 0; }
+body.clean #panel { display: none; }
+@media (max-width: 600px) { #panel { max-width: calc(100% - 24px); font-size: 12px; } }

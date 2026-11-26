@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="configurator container-wide" aria-labelledby="cfg-title" data-product-code="{{ product.code }}">
+  <div class="cfg-viewer-col">
+    <div class="viewer" data-viewer>
+      <div class="viewer-stage" data-stage></div>
+
+      <div class="viewer-overlay" data-viewer-loading role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span data-i18n="viewer.loading">Preparing the 3D model…</span>
+      </div>
+
+      <div class="viewer-overlay viewer-error" data-viewer-error hidden role="alert">
+        <p class="viewer-error-title" data-i18n="viewer.errorTitle">The 3D model could not be loaded.</p>
+        <p data-i18n="viewer.errorText">You can still choose options and add the sofa to your cart.</p>
+        <button type="button" class="btn btn-secondary" data-viewer-retry data-i18n="viewer.retry">Try again</button>
+      </div>
+
+      <figure class="viewer-fallback" data-viewer-fallback hidden>
+        <img src="/static/img/renders/{{ product.code }}.webp" alt="" width="1600" height="1000" data-fallback-img>
+        <figcaption>
+          <strong data-i18n="viewer.noWebgl">3D preview is not available in this browser.</strong>
+          <span data-fallback-desc></span>
+        </figcaption>
+      </figure>
+
+      <span class="viewer-busy" data-viewer-busy hidden data-i18n="viewer.updating">Updating…</span>
+
+      <div class="viewer-controls" data-viewer-controls hidden role="group" aria-label="3D view controls" data-i18n-attr="aria-label:viewer.controls">
+        <button type="button" class="icon-btn" data-view="left" aria-label="Rotate left" data-i18n-attr="aria-label:viewer.rotateLeft;title:viewer.rotateLeft">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-view="right" aria-label="Rotate right" data-i18n-attr="aria-label:viewer.rotateRight;title:viewer.rotateRight">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-view="in" aria-label="Zoom in" data-i18n-attr="aria-label:viewer.zoomIn;title:viewer.zoomIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-view="out" aria-label="Zoom out" data-i18n-attr="aria-label:viewer.zoomOut;title:viewer.zoomOut">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>
+        </button>
+        <button type="button" class="btn-reset" data-view="reset"><svg class="reset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg><span class="reset-label" data-i18n="viewer.reset">Reset view</span></button>
+        <span class="controls-sep" aria-hidden="true"></span>
+        <button type="button" class="icon-btn" data-present-open aria-label="Presentation mode" data-i18n-attr="aria-label:present.open;title:present.open">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+      <p class="viewer-hint" data-viewer-hint data-i18n="viewer.hint">Drag to rotate · scroll or pinch to zoom</p>
+
+      <!-- Presentation mode: minimal controls, shown only while presenting. -->
+      <p class="present-caption" data-present-caption hidden></p>
+      <div class="present-bar" data-present-bar hidden role="group" aria-label="Presentation controls" data-i18n-attr="aria-label:present.controls">
+        <button type="button" class="icon-btn" data-present="toggle" aria-pressed="true">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6l10 6-10 6z"/></svg>
+          <span class="visually-hidden" data-present-toggle-label></span>
+        </button>
+        <button type="button" class="icon-btn" data-present="left" aria-label="Rotate left" data-i18n-attr="aria-label:viewer.rotateLeft;title:viewer.rotateLeft">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-present="right" aria-label="Rotate right" data-i18n-attr="aria-label:viewer.rotateRight;title:viewer.rotateRight">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-present="in" aria-label="Zoom in" data-i18n-attr="aria-label:viewer.zoomIn;title:viewer.zoomIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-present="out" aria-label="Zoom out" data-i18n-attr="aria-label:viewer.zoomOut;title:viewer.zoomOut">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>
+        </button>
+        <button type="button" class="btn-reset" data-present="reset"><svg class="reset-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg><span class="reset-label" data-i18n="viewer.reset">Reset view</span></button>
+        <button type="button" class="btn-exit" data-present="exit">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <span data-i18n="present.exit">Exit</span>
+        </button>
+      </div>
+    </div>
+    <div class="viewer-actions" data-viewer-actions hidden>
+      <button type="button" class="btn btn-secondary btn-sm" data-room-open>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7v9H3z"/><path d="M8 20v-5h8v5"/></svg>
+        <span data-i18n="room.open">View in my room</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="cfg-panel">
+    <p class="eyebrow" data-edit-badge hidden data-i18n="cfg.editing">Editing a cart item</p>
+    <h1 id="cfg-title" class="cfg-title" data-product-title>{{ product.name_en }}</h1>
+    <p class="cfg-summary" data-product-summary></p>
+    <nav class="cfg-models" aria-labelledby="cfg-models-label">
+      <span class="cfg-block-title"><span class="cfg-legend-main"><span class="cfg-step" aria-hidden="true">1</span><span id="cfg-models-label" data-i18n="cfg.model">Model</span></span><span class="legend-value" data-model-value aria-hidden="true"></span></span>
+      <div class="cfg-models-list" data-models></div>
+    </nav>
+
+    <div class="panel-error" data-catalog-error hidden role="alert">
+      <p data-i18n="error.catalog">The catalogue could not be loaded. Check that the server is running.</p>
+      <button type="button" class="btn btn-secondary" data-catalog-retry data-i18n="common.retry">Try again</button>
+    </div>
+
+    <form class="cfg-form" data-cfg-form hidden novalidate>
+      <div data-groups></div>
+
+      <section class="cfg-block" aria-labelledby="dims-title">
+        <div class="cfg-block-head"><h2 id="dims-title" class="cfg-block-title" data-i18n="cfg.dimensions">Dimensions</h2><div data-units-toggle></div></div>
+        <dl class="dims" data-dims></dl>
+      </section>
+
+      <section class="cfg-block" aria-labelledby="summary-title">
+        <h2 id="summary-title" class="cfg-block-title" data-i18n="cfg.priceBreakdown">Price breakdown</h2>
+        <dl class="breakdown" data-breakdown></dl>
+        <p class="fine-print" data-i18n="price.demoNote">Demo prices in US dollars (USD). Sales tax and shipping are not calculated. Nothing is charged.</p>
+      </section>
+
+      <!-- The one purchase summary: sticky at the bottom of this column on
+           desktop, a fixed bar on phones. Same element, same state. -->
+      <section class="cfg-buy" data-buy aria-labelledby="buy-title">
+        <h2 id="buy-title" class="visually-hidden" data-i18n="cfg.summary">Your configuration</h2>
+        <div class="cfg-buy-main">
+          <div class="cfg-buy-info">
+            <p class="cfg-buy-name" data-buy-name></p>
+            <p class="cfg-buy-price"><span class="cfg-buy-label" data-i18n="cfg.price">Price</span> <strong data-total></strong></p>
+            <p class="cfg-buy-summary" data-buy-summary></p>
+          </div>
+          <div class="cfg-buy-actions">
+            <button type="submit" class="btn btn-primary" data-add>
+              <span data-add-label data-i18n="cfg.addToCart">Add to cart</span>
+            </button>
+            <a class="cfg-cancel-link" href="/cart" data-cancel-edit hidden data-i18n="cfg.cancelEdit">Cancel editing</a>
+          </div>
+        </div>
+        <p class="cfg-buy-note" data-i18n="price.demoShort">Demo price in USD · sales tax and shipping not included</p>
+        <p class="form-message" data-message role="status" aria-live="polite"></p>
+      </section>
+    </form>
+  </div>
+</section>
+
+<!-- "View in my room": manual placement of the same 3D sofa over a local photo.
+     The logic (static/js/room/room.js) is loaded only when this is opened. -->
+<section class="room" data-room hidden role="dialog" aria-modal="true" aria-labelledby="room-title">
+  <header class="room-head">
+    <h2 id="room-title" class="room-title" data-i18n="room.title">View in my room</h2>
+    <button type="button" class="btn-exit" data-room-close>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <span data-i18n="room.close">Close</span>
+    </button>
+  </header>
+  <div class="room-body">
+    <div class="room-main">
+      <div class="room-empty" data-room-empty>
+        <p class="room-empty-title" data-i18n="room.emptyTitle">Add a photo of your room</p>
+        <p data-i18n="room.emptyText">Choose a photo with free floor space where the sofa should go, taken from about seated or standing height. JPEG, PNG or WebP, up to 25 MB.</p>
+        <label class="btn btn-primary room-file-btn">
+          <input type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden" data-room-file>
+          <span data-i18n="room.choose">Choose a photo</span>
+        </label>
+        <p class="fine-print" data-i18n="room.privacy">Your photo stays on this device: it is not uploaded, not saved and not added to your order.</p>
+      </div>
+
+      <div class="room-stage-wrap" data-room-stage-wrap hidden>
+        <div class="room-stage" data-room-stage tabindex="0" aria-describedby="room-help" aria-label="Room photo with the sofa" data-i18n-attr="aria-label:room.stageLabel">
+          <canvas class="room-photo" data-room-photo aria-hidden="true"></canvas>
+          <div class="room-3d" data-room-3d></div>
+          <div class="room-divider" data-room-divider hidden><span class="room-handle" data-room-handle aria-hidden="true"></span></div>
+          <span class="room-tag room-tag-before" data-room-tags hidden data-i18n="room.before">Before</span>
+          <span class="room-tag room-tag-after" data-room-tags hidden data-i18n="room.after">After</span>
+        </div>
+      </div>
+      <p id="room-help" class="room-help" data-room-help hidden data-i18n="room.help">Tap or click the floor to place the sofa and drag the sofa to move it. The sliders turn and resize it and match the camera angle of your photo. Keyboard: arrow keys move, Q / E turn, + / − resize.</p>
+      <p class="room-msg" data-room-msg role="status" aria-live="polite"></p>
+      <p class="room-warning" data-i18n="room.warning">Approximate visualization. Check the dimensions and free space before buying.</p>
+    </div>
+
+    <div class="room-side">
+      <section class="room-group" aria-labelledby="room-fabric-title">
+        <h3 id="room-fabric-title" class="cfg-block-title" data-i18n="room.upholstery">Upholstery</h3>
+        <div data-room-options></div>
+        <p class="room-price"><span data-i18n="cfg.price">Price</span> <strong data-room-price></strong></p>
+        <p class="fine-print" data-room-config></p>
+      </section>
+
+      <fieldset class="room-group" data-room-controls disabled>
+        <legend class="cfg-block-title" data-i18n="room.placement">Placement</legend>
+        <div class="room-sliders">
+          <label class="room-slider"><span data-i18n="room.rotate">Turn</span> <output data-out="yawDeg"></output>
+            <input type="range" min="-180" max="180" step="1" data-room-param="yawDeg"></label>
+          <label class="room-slider"><span data-i18n="room.scale">Size on photo</span> <output data-out="scale"></output>
+            <input type="range" min="0.3" max="2.5" step="0.01" data-room-param="scale"></label>
+          <label class="room-slider"><span data-i18n="room.pitch">Camera tilt</span> <output data-out="pitchDeg"></output>
+            <input type="range" min="0" max="45" step="0.5" data-room-param="pitchDeg"></label>
+          <label class="room-slider"><span data-i18n="room.fov">Perspective</span> <output data-out="fovDeg"></output>
+            <input type="range" min="25" max="80" step="1" data-room-param="fovDeg"></label>
+          <label class="room-slider"><span data-i18n="room.brightness">Sofa brightness</span> <output data-out="brightness"></output>
+            <input type="range" min="0.4" max="1.6" step="0.01" data-room-param="brightness"></label>
+          <label class="room-slider"><span data-i18n="room.shadow">Shadow</span> <output data-out="shadow"></output>
+            <input type="range" min="0" max="1.5" step="0.01" data-room-param="shadow"></label>
+        </div>
+        <p class="fine-print" data-i18n="room.scaleNote">Size on the photo is only visual: it does not change the sofa's dimensions or price.</p>
+        <button type="button" class="btn btn-ghost btn-sm" data-room-reset data-i18n="room.reset">Reset placement</button>
+      </fieldset>
+
+      <fieldset class="room-group" data-room-compare-group disabled>
+        <legend class="cfg-block-title" data-i18n="room.compare">Before / after</legend>
+        <label class="room-check"><input type="checkbox" data-room-compare-on> <span data-i18n="room.compareOn">Compare with the original photo</span></label>
+        <input type="range" min="0" max="100" step="1" value="50" class="room-compare-range" data-room-compare aria-label="Before / after divider" data-i18n-attr="aria-label:room.compareLabel" disabled>
+      </fieldset>
+
+      <div class="room-group room-photo-actions" data-room-photo-actions hidden>
+        <label class="btn btn-ghost btn-sm room-file-btn">
+          <input type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden" data-room-file>
+          <span data-i18n="room.replace">Replace photo</span>
+        </label>
+        <button type="button" class="btn btn-ghost btn-sm" data-room-remove data-i18n="room.remove">Remove photo</button>
+      </div>
+
+      <details class="room-group room-limits">
+        <summary data-i18n="room.limitsTitle">Limits of this first version</summary>
+        <ul>
+          <li data-i18n="room.limit1">Existing furniture is not removed from the photo.</li>
+          <li data-i18n="room.limit2">The sofa is not hidden behind tables or other objects in front of it.</li>
+          <li data-i18n="room.limit3">Lighting and perspective are matched by hand with the sliders.</li>
+          <li data-i18n="room.limit4">It is not a measurement of your room: one click cannot tell the real scale.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/configure.js?v={{ asset_v }}"></script>{% endblock %}

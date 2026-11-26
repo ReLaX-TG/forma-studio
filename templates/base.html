@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="meta.title.{{ page }}">Forma Studio</title>
+  <meta name="description" content="Forma Studio - a portfolio demo furniture store with a 3D sofa configurator.">
+  {% if noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/styles.css?v={{ asset_v }}">
+  <script type="importmap">{{ import_map }}</script>
+  {% block head %}{% endblock %}
+</head>
+<body data-page="{{ page }}">
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a class="logo" href="/"><span class="logo-word">Forma Studio</span></a>
+        <a class="demo-badge" href="#demo" title="Portfolio demo project" data-i18n="header.demo" data-i18n-attr="title:header.demoLabel">Demo</a>
+      </div>
+      <nav class="main-nav" id="site-nav" aria-label="Main" data-i18n-attr="aria-label:nav.label" data-site-nav>
+        <a href="/collection" data-nav="collection" data-i18n="nav.collection">Collection</a>
+        <a href="/configure/forma-one" data-nav="configure" data-i18n="nav.configure">Configurator</a>
+        <a href="/#materials" data-i18n="nav.materials">Materials</a>
+      </nav>
+      <div class="header-tools">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" data-lang="uk" aria-pressed="false" lang="uk">UA</button>
+        </div>
+        <a class="cart-link" href="/cart" data-nav="cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="cart-label" data-i18n="nav.cart">Cart</span>
+          <span class="cart-count" data-cart-count aria-hidden="true">0</span>
+          <span class="visually-hidden" data-cart-count-label></span>
+        </a>
+        <!-- Phones: the main navigation opens as a panel under the header. -->
+        <button type="button" class="menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="site-nav"
+                aria-label="Open the menu" data-i18n-attr="aria-label:nav.menuOpen">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mt-open" d="M4 7h16M4 12h16M4 17h16"/><path class="mt-close" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="notice-bar" data-storage-notice hidden role="status"></div>
+
+  <main id="main" tabindex="-1">
+    {% block main %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <p class="footer-logo">Forma Studio</p>
+        <p data-i18n="footer.demo">Portfolio demonstration project. No real products are sold, no payments are taken and nothing is delivered. All prices are demo values in US dollars (USD); sales tax and shipping are not calculated.</p>
+      </div>
+      <nav aria-labelledby="footer-nav-title" class="footer-nav">
+        <h2 id="footer-nav-title" class="footer-title" data-i18n="footer.explore">Explore</h2>
+        <a href="/collection" data-i18n="nav.collection">Collection</a>
+        <a href="/configure/forma-one" data-i18n="nav.configure">Configurator</a>
+        <a href="/#materials" data-i18n="nav.materials">Materials</a>
+        <a href="#demo" data-i18n="nav.about">About the demo</a>
+        <a href="/cart" data-i18n="nav.cart">Cart</a>
+      </nav>
+      <!-- "About the demo" lives here, so it is reachable from every page. -->
+      <section class="footer-about" id="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title" class="footer-title" data-i18n="home.demoTitle">About this demo</h2>
+        <p data-i18n="home.demo1">Forma Studio is a portfolio project, not a real shop. It shows a working 3D configurator, a cart and an order flow built with HTML, CSS, JavaScript, Three.js, Flask and SQLite.</p>
+        <p data-i18n="home.demo2">The furniture is a set of stylised 3D models generated in code. They are not photorealistic and do not represent real products.</p>
+        <p data-i18n="home.demo3">Prices are demo values in US dollars, set by comparing similar furniture sold in the US. Sales tax and shipping are not calculated. Orders are saved only in the database of this demo, with made-up buyer details: nothing is charged and nothing is delivered.</p>
+        <p data-i18n="home.demo4">The large living-room picture at the top of the home page was created with AI and is used only as decoration: it is not a photo or an exact picture of a catalogue product.</p>
+      </section>
+      <div class="footer-previews">
+      <h2 class="footer-title" id="footer-prev-title" data-i18n="footer.previews">From the collection</h2>
+      <ul aria-labelledby="footer-prev-title">
+        <li><a href="/configure/forma-corner"><img src="/static/img/renders/forma-corner.webp?v=8" width="1600" height="1000" loading="lazy" decoding="async" alt=""><span>Forma Corner</span></a></li>
+        <li><a href="/configure/forma-dining"><img src="/static/img/renders/forma-dining.webp?v=8" width="1600" height="1000" loading="lazy" decoding="async" alt=""><span>Forma Dining</span></a></li>
+        <li><a href="/configure/forma-armchair"><img src="/static/img/renders/forma-armchair.webp?v=8" width="1600" height="1000" loading="lazy" decoding="async" alt=""><span>Forma Armchair</span></a></li>
+      </ul>
+      </div>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

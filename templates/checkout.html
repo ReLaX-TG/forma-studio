@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="section section-page">
+  <div class="container">
+    <h1 class="page-title" id="co-title" tabindex="-1" data-i18n="co.title">Checkout</h1>
+
+    <div class="empty-state" data-empty hidden>
+      <p data-i18n="cart.empty">Your cart is empty.</p>
+      <a class="btn btn-primary" href="/collection" data-i18n="cart.browse">Browse the collection</a>
+    </div>
+
+    <div class="panel-error" data-load-error hidden role="alert">
+      <p data-load-error-text></p>
+      <button type="button" class="btn btn-secondary" data-load-retry data-i18n="common.retry">Try again</button>
+      <a class="btn btn-ghost" href="/cart" data-i18n="co.backToCart">Back to cart</a>
+    </div>
+
+    <div class="success-panel" data-success hidden tabindex="-1" role="status">
+      <p class="eyebrow" data-i18n="co.successEyebrow">Demo order saved</p>
+      <h2 class="section-title" data-i18n="co.successTitle">Thank you - your demo order is saved.</h2>
+      <dl class="breakdown">
+        <div class="breakdown-row"><dt data-i18n="co.orderNumber">Order number</dt><dd><strong data-order-number></strong></dd></div>
+        <div class="breakdown-row"><dt data-i18n="co.confirmedTotal">Merchandise subtotal confirmed by the server</dt><dd><strong data-order-total></strong></dd></div>
+      </dl>
+      <p data-i18n="co.successNote">This is a demonstration: sales tax and shipping were not calculated, no payment was taken and nothing will be delivered.</p>
+      <a class="btn btn-primary" href="/" data-i18n="nf.home">Back to home</a>
+    </div>
+
+    <div class="checkout-layout" data-checkout-layout hidden>
+      <form class="checkout-form" id="checkout-form" data-form data-mode="{{ checkout_mode }}" novalidate>
+        {% if checkout_mode == "test" %}
+        <fieldset data-fieldset>
+          <legend class="cfg-block-title" data-i18n="co.testTitle">Test checkout - fictional buyer</legend>
+          <p class="fine-print" data-i18n="co.testNote">This public demo asks for no personal details. Every order is saved with the fictional buyer below; nothing is charged or delivered.</p>
+          <dl class="breakdown" aria-describedby="demo-callout">
+            <div class="breakdown-row"><dt data-i18n="field.name">Full name</dt><dd>Test Buyer</dd></div>
+            <div class="breakdown-row"><dt data-i18n="field.email">Email</dt><dd>test.buyer@example.test</dd></div>
+            <div class="breakdown-row"><dt data-i18n="field.phone">Phone</dt><dd>+1 555 010 0000</dd></div>
+            <div class="breakdown-row"><dt data-i18n="field.city">City</dt><dd>Demo City</dd></div>
+            <div class="breakdown-row"><dt data-i18n="field.street">Street and house number</dt><dd>1 Example Street</dd></div>
+          </dl>
+        </fieldset>
+        {% else %}
+        <fieldset data-fieldset>
+          <legend class="cfg-block-title" data-i18n="co.contact">Contact and delivery details</legend>
+          <p class="fine-print" data-i18n="co.fakeData">Use made-up details only. Fields marked * are required.</p>
+          <div class="field-grid">
+            <div class="field field-wide">
+              <label for="f-name"><span data-i18n="field.name">Full name</span> *</label>
+              <input id="f-name" name="name" autocomplete="off" maxlength="80" required aria-describedby="e-name">
+              <p class="field-error" id="e-name" data-error-for="name"></p>
+            </div>
+            <div class="field">
+              <label for="f-email"><span data-i18n="field.email">Email</span> *</label>
+              <input id="f-email" name="email" type="email" inputmode="email" autocomplete="off" maxlength="120" required aria-describedby="e-email">
+              <p class="field-error" id="e-email" data-error-for="email"></p>
+            </div>
+            <div class="field">
+              <label for="f-phone"><span data-i18n="field.phone">Phone</span> *</label>
+              <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" required aria-describedby="e-phone">
+              <p class="field-error" id="e-phone" data-error-for="phone"></p>
+            </div>
+            <div class="field">
+              <label for="f-city"><span data-i18n="field.city">City</span> *</label>
+              <input id="f-city" name="city" autocomplete="off" maxlength="80" required aria-describedby="e-city">
+              <p class="field-error" id="e-city" data-error-for="city"></p>
+            </div>
+            <div class="field">
+              <label for="f-street"><span data-i18n="field.street">Street and house number</span> *</label>
+              <input id="f-street" name="street" autocomplete="off" maxlength="120" required aria-describedby="e-street">
+              <p class="field-error" id="e-street" data-error-for="street"></p>
+            </div>
+            <div class="field">
+              <label for="f-apartment"><span data-i18n="field.apartment">Apartment</span> <span class="muted" data-i18n="field.optional">(optional)</span></label>
+              <input id="f-apartment" name="apartment" autocomplete="off" maxlength="20" aria-describedby="e-apartment">
+              <p class="field-error" id="e-apartment" data-error-for="apartment"></p>
+            </div>
+            <div class="field field-wide">
+              <label for="f-comment"><span data-i18n="field.comment">Comment</span> <span class="muted" data-i18n="field.optional">(optional)</span></label>
+              <textarea id="f-comment" name="comment" rows="3" maxlength="500" aria-describedby="e-comment"></textarea>
+              <p class="field-error" id="e-comment" data-error-for="comment"></p>
+            </div>
+          </div>
+        </fieldset>
+        {% endif %}
+      </form>
+
+      <aside class="checkout-summary" aria-labelledby="co-sum-title">
+        <div class="cfg-block-head"><h2 id="co-sum-title" class="cfg-block-title" data-i18n="co.summary">Order summary</h2><div data-units-toggle></div></div>
+        <ul class="summary-lines" data-summary-lines></ul>
+        <p class="price-total"><span data-i18n="sum.subtotal">Merchandise subtotal</span> <strong data-total></strong></p>
+        <dl class="breakdown"><div class="breakdown-row"><dt data-i18n="sum.taxShipping">Sales tax and shipping</dt><dd data-i18n="sum.notCalculated">Not calculated in this demo</dd></div></dl>
+
+        <div class="price-change" data-price-change hidden role="alert">
+          <p data-price-change-text></p>
+          <button type="button" class="btn btn-secondary" data-accept-price data-i18n="co.acceptPrice">Accept the new total</button>
+        </div>
+
+        <div class="demo-callout" id="demo-callout">
+          <strong data-i18n="co.demoTitle">This is a demo order</strong>
+          <ul>
+            <li data-i18n="{{ 'co.demo1Test' if checkout_mode == 'test' else 'co.demo1' }}">{{ "Test order with a fictional buyer." if checkout_mode == "test" else "Use made-up details only." }}</li>
+            <li data-i18n="co.demo2">No payment is taken.</li>
+            <li data-i18n="co.demo3">Nothing is actually delivered.</li>
+          </ul>
+        </div>
+        <button type="submit" form="checkout-form" class="btn btn-primary btn-block" data-submit aria-describedby="demo-callout">
+          <span data-submit-label data-i18n="co.place">Place demo order</span>
+        </button>
+        <div class="submit-status" data-status role="status" aria-live="polite"></div>
+        <button type="button" class="btn btn-secondary btn-block" data-retry hidden data-i18n="co.retrySame">Retry the same request</button>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/checkout.js?v={{ asset_v }}"></script>{% endblock %}

@@ -1,0 +1,41 @@
+# Python environment and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local database, backups and instance data (never commit)
+instance/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.bak
+*.backup
+
+# Heavy working files, kept outside Git (Blender scenes and exports go to a
+# separate archive: tools/archive_blender.py; screenshots are intermediate renders)
+artifacts/
+docs/screenshots/
+*.blend
+*.blend1
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
+
+# Deployment package (built by tools/build_package.py)
+dist/

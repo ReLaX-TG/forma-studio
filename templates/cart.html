@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="section section-page">
+  <div class="container">
+    <h1 class="page-title" id="cart-title" tabindex="-1" data-i18n="cart.title">Your cart</h1>
+    <div class="page-messages" data-messages role="status" aria-live="polite"></div>
+
+    <div class="cart-layout" data-cart-layout hidden>
+      <ul class="cart-lines" data-lines aria-labelledby="cart-title"></ul>
+      <aside class="cart-summary" aria-labelledby="cart-sum-title">
+        <div class="cfg-block-head"><h2 id="cart-sum-title" class="cfg-block-title" data-i18n="cart.summary">Summary</h2><div data-units-toggle></div></div>
+        <dl class="breakdown">
+          <div class="breakdown-row"><dt data-i18n="cart.items">Items</dt><dd data-units></dd></div>
+        </dl>
+        <p class="price-total"><span data-i18n="sum.subtotal">Merchandise subtotal</span> <strong data-total></strong></p>
+        <dl class="breakdown"><div class="breakdown-row"><dt data-i18n="sum.taxShipping">Sales tax and shipping</dt><dd data-i18n="sum.notCalculated">Not calculated in this demo</dd></div></dl>
+        <p class="fine-print" data-i18n="price.demoNote">Demo prices in US dollars (USD). Sales tax and shipping are not calculated. Nothing is charged.</p>
+        <a class="btn btn-primary btn-block" href="/checkout" data-checkout data-i18n="cart.checkout">Continue to checkout</a>
+        <p class="fine-print" data-checkout-blocked hidden data-i18n="cart.checkoutBlocked">Remove unavailable items before checkout.</p>
+      </aside>
+    </div>
+
+    <div class="empty-state" data-empty hidden>
+      <p data-i18n="cart.empty">Your cart is empty.</p>
+      <a class="btn btn-primary" href="/collection" data-i18n="cart.browse">Browse the collection</a>
+    </div>
+
+    <div class="panel-error" data-catalog-error hidden role="alert">
+      <p data-i18n="error.catalog">The catalogue could not be loaded. Check that the server is running.</p>
+      <button type="button" class="btn btn-secondary" data-catalog-retry data-i18n="common.retry">Try again</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/cart.js?v={{ asset_v }}"></script>{% endblock %}

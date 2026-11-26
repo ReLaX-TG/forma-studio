@@ -1,0 +1,181 @@
+{
+  "rough_linen": {
+    "name": "Rough Linen",
+    "authors": {
+      "colormass": "Photography",
+      "Rico Cilliers": "Processing"
+    },
+    "dimensions_mm": [
+      270.7081392676629,
+      271.29998803138733
+    ],
+    "files": [
+      {
+        "file": "rough_linen/rough_linen_diff_1k.jpg",
+        "md5": "663db789fb075462b685c1f740e58930",
+        "bytes": 835801,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg"
+      },
+      {
+        "file": "rough_linen/rough_linen_nor_gl_1k.jpg",
+        "md5": "3350269a2e9c472aa406bd3cc1eaf2c8",
+        "bytes": 916843,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg"
+      },
+      {
+        "file": "rough_linen/rough_linen_rough_1k.jpg",
+        "md5": "a380b24cc43cff88c39510305ebf0020",
+        "bytes": 1083725,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_rough_1k.jpg"
+      }
+    ],
+    "page": "https://polyhaven.com/a/rough_linen",
+    "license": "CC0 1.0"
+  },
+  "velour_velvet": {
+    "name": "Velour Velvet",
+    "authors": {
+      "colormass": "Photography",
+      "Rico Cilliers": "Processing"
+    },
+    "dimensions_mm": [
+      284.22817052147235,
+      273.499995470047
+    ],
+    "files": [
+      {
+        "file": "velour_velvet/velour_velvet_diff_1k.jpg",
+        "md5": "fa3a7ef3606bf7591b8f8577992e7228",
+        "bytes": 735556,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/velour_velvet/velour_velvet_diff_1k.jpg"
+      },
+      {
+        "file": "velour_velvet/velour_velvet_nor_gl_1k.jpg",
+        "md5": "41009a399cb4d45e44636a515cd4c8c8",
+        "bytes": 695985,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/velour_velvet/velour_velvet_nor_gl_1k.jpg"
+      },
+      {
+        "file": "velour_velvet/velour_velvet_rough_1k.jpg",
+        "md5": "fac679bf7a69501a7402d832667fbc06",
+        "bytes": 943960,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/velour_velvet/velour_velvet_rough_1k.jpg"
+      }
+    ],
+    "page": "https://polyhaven.com/a/velour_velvet",
+    "license": "CC0 1.0"
+  },
+  "wool_boucle": {
+    "name": "Wool Boucle",
+    "authors": {
+      "colormass": "Photography",
+      "Rico Cilliers": "Processing"
+    },
+    "dimensions_mm": [
+      314.78237097288206,
+      390.10000228881836
+    ],
+    "files": [
+      {
+        "file": "wool_boucle/wool_boucle_diff_1k.jpg",
+        "md5": "e3d4b30b5f36d4763f9bd2f2e8d92f8e",
+        "bytes": 1284379,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_diff_1k.jpg"
+      },
+      {
+        "file": "wool_boucle/wool_boucle_nor_gl_1k.jpg",
+        "md5": "6a413f9a1aa70ab3bb4fede917cf8a64",
+        "bytes": 1266355,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_nor_gl_1k.jpg"
+      },
+      {
+        "file": "wool_boucle/wool_boucle_rough_1k.jpg",
+        "md5": "48bfe3aac53735ada81add2f1054a3f5",
+        "bytes": 1272361,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_rough_1k.jpg"
+      }
+    ],
+    "page": "https://polyhaven.com/a/wool_boucle",
+    "license": "CC0 1.0"
+  },
+  "oak_veneer_01": {
+    "name": "Oak Veneer 01",
+    "authors": {
+      "Jenelle van Heerden": "All"
+    },
+    "dimensions_mm": [
+      1830.0000429153442,
+      1830.0000429153442
+    ],
+    "files": [
+      {
+        "file": "oak_veneer_01/oak_veneer_01_diff_1k.jpg",
+        "md5": "39a99df4e328d62d74f3122722a64a95",
+        "bytes": 641756,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_diff_1k.jpg"
+      },
+      {
+        "file": "oak_veneer_01/oak_veneer_01_nor_gl_1k.jpg",
+        "md5": "d05406f5fdaf51f0d7b115b35d9af1b7",
+        "bytes": 484844,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_nor_gl_1k.jpg"
+      },
+      {
+        "file": "oak_veneer_01/oak_veneer_01_rough_1k.jpg",
+        "md5": "a19b44176a078b9ae93314133848c9aa",
+        "bytes": 865194,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/oak_veneer_01/oak_veneer_01_rough_1k.jpg"
+      }
+    ],
+    "page": "https://polyhaven.com/a/oak_veneer_01",
+    "license": "CC0 1.0"
+  },
+  "european_walnut_veneer_04": {
+    "name": "European Walnut Veneer 04",
+    "authors": {
+      "Jenelle van Heerden": "All"
+    },
+    "dimensions_mm": [
+      1000,
+      1000
+    ],
+    "files": [
+      {
+        "file": "european_walnut_veneer_04/european_walnut_veneer_04_diff_1k.jpg",
+        "md5": "3cc970e0c17fb29e574ea0f90f53c143",
+        "bytes": 534251,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/european_walnut_veneer_04/european_walnut_veneer_04_diff_1k.jpg"
+      },
+      {
+        "file": "european_walnut_veneer_04/european_walnut_veneer_04_nor_gl_1k.jpg",
+        "md5": "7379ad85a520e55b9fa64f9f02fe17b7",
+        "bytes": 379600,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/european_walnut_veneer_04/european_walnut_veneer_04_nor_gl_1k.jpg"
+      },
+      {
+        "file": "european_walnut_veneer_04/european_walnut_veneer_04_rough_1k.jpg",
+        "md5": "a626b6bdd6a099e4b22e51858344a1fe",
+        "bytes": 722433,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/european_walnut_veneer_04/european_walnut_veneer_04_rough_1k.jpg"
+      }
+    ],
+    "page": "https://polyhaven.com/a/european_walnut_veneer_04",
+    "license": "CC0 1.0"
+  },
+  "studio_small_09": {
+    "name": "Studio Small 09",
+    "authors": {
+      "Sergej Majboroda": "All"
+    },
+    "files": [
+      {
+        "file": "studio_small_09/studio_small_09_1k.hdr",
+        "md5": "d5d7eb9d26d341d6aa4d11c1a54fd97c",
+        "bytes": 1615248,
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr"
+      }
+    ],
+    "page": "https://polyhaven.com/a/studio_small_09",
+    "license": "CC0 1.0"
+  }
+}

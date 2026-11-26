@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="section section-page" aria-labelledby="col-title">
+  <div class="container">
+    <header class="col-head">
+      <h1 id="col-title" class="page-title" data-i18n="col.title">Collection</h1>
+      <p class="section-lead" data-i18n="col.lead">Six pieces built in 3D, each with its own sizes, upholstery and legs.</p>
+    </header>
+
+    <!-- One compact toolbar: categories, then price / sort / clear. On phones
+         the categories scroll in their own row and the other filters open in
+         a panel under the "Filters" button. -->
+    <form class="col-toolbar" data-filters aria-labelledby="filters-title" novalidate>
+      <h2 id="filters-title" class="visually-hidden" data-i18n="col.filters">Filter and sort</h2>
+      <fieldset class="col-cats">
+        <legend class="visually-hidden" data-i18n="col.category">Category</legend>
+        <div class="col-cat-list" data-categories></div>
+      </fieldset>
+      <button type="button" class="btn btn-secondary btn-sm col-more-toggle" data-filters-toggle aria-expanded="false" aria-controls="col-more">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <span data-i18n="col.filtersBtn">Filters</span>
+        <span class="col-active-count" data-active-count hidden></span>
+      </button>
+      <div class="col-more" id="col-more" data-filters-panel>
+        <label class="col-field"><span class="col-label" data-i18n="col.minPrice">Starting price from</span>
+          <select data-min-price></select></label>
+        <label class="col-field"><span class="col-label" data-i18n="col.sort">Sort by</span>
+          <select data-sort></select></label>
+        <button type="button" class="btn-link" data-clear data-i18n="col.clear">Clear filters</button>
+      </div>
+    </form>
+
+    <div class="col-status">
+      <p class="col-count" data-count role="status" aria-live="polite"></p>
+      <p class="fine-print col-note" data-i18n="col.priceNote">The price filter and sorting use the starting price of each product. Your configuration can cost more.</p>
+    </div>
+    <p class="panel-error" data-catalog-error hidden role="alert">
+      <span data-i18n="error.catalog">The catalogue could not be loaded. Check that the server is running.</span>
+    </p>
+    <ul class="product-grid" data-grid></ul>
+    <div class="col-empty" data-empty hidden>
+      <p data-i18n="col.empty">No products match these filters.</p>
+      <button type="button" class="btn btn-primary" data-clear data-i18n="col.clear">Clear filters</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/collection.js?v={{ asset_v }}"></script>{% endblock %}

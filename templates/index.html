@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block head %}
+<!-- The hero picture loads first (no lazy loading); phones get their own crop. -->
+<link rel="preload" as="image" type="image/webp" media="(min-width: 761px)" fetchpriority="high"
+      imagesrcset="/static/img/home/forma-hero-living-room-960.webp?v={{ asset_v }} 960w, /static/img/home/forma-hero-living-room-1440.webp?v={{ asset_v }} 1440w, /static/img/home/forma-hero-living-room-1942.webp?v={{ asset_v }} 1942w"
+      imagesizes="100vw">
+<link rel="preload" as="image" type="image/webp" media="(max-width: 760px)" fetchpriority="high"
+      imagesrcset="/static/img/home/forma-hero-living-room-m-760.webp?v={{ asset_v }} 760w, /static/img/home/forma-hero-living-room-m-1250.webp?v={{ asset_v }} 1250w"
+      imagesizes="100vw">
+{% endblock %}
+{% block main %}
+<!-- Home (approved layout 02): an atmospheric showroom. All styles are
+     scoped under .home (static/css/styles.css, "home 02"). -->
+<div class="home">
+<section class="home-hero" aria-labelledby="hero-title">
+  <!-- Wide screens: the copy sits over the free dark wall on the left of the
+       picture. Narrower screens: the copy is a dark block above the picture. -->
+  <div class="home-hero-copy">
+    <h1 id="hero-title" class="home-hero-title" data-i18n="home.heroTitle">Make room for comfort.</h1>
+    <div class="home-hero-actions">
+      <a class="btn btn-primary home-btn" href="/collection">
+        <span data-i18n="home.ctaCollection">Explore collection</span>
+        <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a class="home-text-link" href="/configure/forma-one">
+        <span data-i18n="home.ctaConfigurator">Open configurator</span>
+        <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+  <!-- An illustrative interior created with AI (see "About the demo"); it is
+       not a picture of a catalogue product and is not labelled as one.
+       Original: static/img/home/forma-hero-living-room.webp (1942 x 809). -->
+  <picture class="home-hero-media">
+    <source media="(max-width: 760px)" type="image/webp" width="1250" height="808"
+            srcset="/static/img/home/forma-hero-living-room-m-760.webp?v={{ asset_v }} 760w, /static/img/home/forma-hero-living-room-m-1250.webp?v={{ asset_v }} 1250w"
+            sizes="100vw">
+    <img src="/static/img/home/forma-hero-living-room-1440.webp?v={{ asset_v }}"
+         srcset="/static/img/home/forma-hero-living-room-960.webp?v={{ asset_v }} 960w, /static/img/home/forma-hero-living-room-1440.webp?v={{ asset_v }} 1440w, /static/img/home/forma-hero-living-room-1942.webp?v={{ asset_v }} 1942w"
+         sizes="100vw" width="1942" height="809" fetchpriority="high" decoding="async"
+         alt="Illustrative living room: a light sofa with a chaise, a walnut coffee table and a woven rug by a large garden window"
+         data-i18n-attr="alt:home.heroAlt3">
+  </picture>
+</section>
+
+<nav class="home-cats" aria-label="Browse by category" data-i18n-attr="aria-label:home.catsLabel">
+  <ul class="container home-cats-list" data-home-cats>
+    <li><a href="/collection?category=straight,corner" data-cats="straight,corner" data-i18n="home.cat.sofas">Sofas</a></li>
+    <li><a href="/collection?category=armchair" data-cats="armchair" data-i18n="home.cat.armchairs">Armchairs</a></li>
+    <li><a href="/collection?category=coffee-table" data-cats="coffee-table" data-i18n="home.cat.tables">Coffee tables</a></li>
+    <li><a href="/collection?category=dining-table,chair" data-cats="dining-table,chair" data-i18n="home.cat.dining">Dining</a></li>
+    <li><a href="/collection?category=storage" data-cats="storage" data-i18n="home.cat.storage">Storage</a></li>
+    <li><a href="/collection?category=pouf" data-cats="pouf" data-i18n="home.cat.poufs">Poufs</a></li>
+  </ul>
+</nav>
+
+<section class="home-featured" aria-labelledby="featured-title">
+  <div class="container">
+    <div class="home-section-head">
+      <h2 id="featured-title" class="home-section-title" data-i18n="home.featuredTitle">Pieces that belong together.</h2>
+      <a class="home-text-link home-text-link-dark" href="/collection">
+        <span data-i18n="home.viewAllProducts">View all products</span>
+        <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <p class="panel-error" data-catalog-error hidden role="alert"><span data-i18n="error.catalog">The catalogue could not be loaded. Check that the server is running.</span></p>
+    <ul class="home-featured-grid">
+      {% for code, name in [("forma-corner", "Forma Corner"), ("forma-armchair", "Forma Armchair"), ("forma-table-round", "Forma Table Round")] %}
+      <li class="home-card" data-featured="{{ code }}">
+        <a class="home-card-media" href="/configure/{{ code }}" tabindex="-1" aria-hidden="true">
+          <img src="/static/img/renders/{{ code }}.webp?v=8" width="1600" height="1000" loading="lazy" decoding="async" alt="">
+        </a>
+        <h3 class="home-card-name"><a href="/configure/{{ code }}">{{ name }}</a></h3>
+        <p class="home-card-price" data-price></p>
+        <a class="home-text-link home-text-link-dark home-card-link" href="/configure/{{ code }}"
+           aria-label="Configure {{ name }}" data-configure-label="{{ name }}">
+          <span data-i18n="col.configure">Configure</span>
+          <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="home-materials" aria-labelledby="mat-photo-title">
+  <div class="home-mat home-mat-fabric">
+    <img src="/static/img/renders/home-mat-fabric-800.webp?v={{ asset_v }}"
+         srcset="/static/img/renders/home-mat-fabric-800.webp?v={{ asset_v }} 800w, /static/img/renders/home-mat-fabric-1400.webp?v={{ asset_v }} 1400w"
+         sizes="(max-width: 760px) 100vw, 42vw" width="1400" height="1000" loading="lazy" decoding="async"
+         alt="Close-up of ivory bouclé upholstery on Forma Corner, 3D render" data-i18n-attr="alt:home.matAltFabric">
+    <div class="home-mat-copy">
+      <h2 id="mat-photo-title" class="home-mat-title" data-i18n="home.matTitle">Feel the difference.</h2>
+      <a class="home-mat-link" href="#materials">
+        <span data-i18n="home.matLink">Explore materials</span>
+        <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="home-mat home-mat-wood">
+    <img src="/static/img/renders/home-mat-wood-800.webp?v={{ asset_v }}"
+         srcset="/static/img/renders/home-mat-wood-800.webp?v={{ asset_v }} 800w, /static/img/renders/home-mat-wood-1400.webp?v={{ asset_v }} 1400w"
+         sizes="(max-width: 760px) 100vw, 29vw" width="1400" height="1000" loading="lazy" decoding="async"
+         alt="Close-up of the rounded walnut edge of Forma Table Round, 3D render" data-i18n-attr="alt:home.matAltWood">
+  </div>
+  <div class="home-mat home-mat-stone">
+    <img src="/static/img/renders/home-mat-stone-800.webp?v={{ asset_v }}"
+         srcset="/static/img/renders/home-mat-stone-800.webp?v={{ asset_v }} 800w, /static/img/renders/home-mat-stone-1400.webp?v={{ asset_v }} 1400w"
+         sizes="(max-width: 760px) 100vw, 29vw" width="1400" height="1000" loading="lazy" decoding="async"
+         alt="Close-up of the travertine-look top of Forma Table Oval, 3D render" data-i18n-attr="alt:home.matAltStone">
+  </div>
+</section>
+
+<section class="home-finishes" id="materials" aria-labelledby="materials-title">
+  <div class="container">
+    <h2 id="materials-title" class="home-section-title" data-i18n="home.materialsTitle">Fabrics and finishes</h2>
+    <p class="home-section-lead" data-i18n="home.materialsLead">Six upholstery materials, three wood finishes, stone-look tops and metal frames. Each finish behaves differently in light, and the 3D view shows it.</p>
+    <h3 class="home-subhead" data-i18n="home.upholsteryTitle">Upholstery</h3>
+    <ul class="material-grid">
+      <li class="material-card">
+        <span class="material-sample swatch-linen mat-linen" aria-hidden="true"></span>
+        <h4 data-i18n="mat.linen">Linen</h4>
+        <p data-i18n="mat.linenText">Dry, matte hand with a visible weave. Relaxed and breathable.</p>
+      </li>
+      <li class="material-card">
+        <span class="material-sample swatch-velvet mat-velvet" aria-hidden="true"></span>
+        <h4 data-i18n="mat.velvet">Velvet</h4>
+        <p data-i18n="mat.velvetText">Dense pile with a soft sheen that changes as you move around it.</p>
+      </li>
+      <li class="material-card">
+        <span class="material-sample swatch-boucle mat-boucle" aria-hidden="true"></span>
+        <h4 data-i18n="mat.boucle">Bouclé</h4>
+        <p data-i18n="mat.boucleText">Looped yarn with a deep, tactile surface and a cosy look.</p>
+      </li>
+      <li class="material-card">
+        <span class="material-sample swatch-chenille mat-chenille" aria-hidden="true"></span>
+        <h4 data-i18n="mat.chenille">Chenille</h4>
+        <p data-i18n="mat.chenilleText">A fine, short pile spun into the yarn: soft to the touch with a gentle lustre.</p>
+      </li>
+      <li class="material-card">
+        <span class="material-sample swatch-microfiber mat-microfiber" aria-hidden="true"></span>
+        <h4 data-i18n="mat.microfiber">Microfiber</h4>
+        <p data-i18n="mat.microfiberText">An even, very fine suede-like surface without a visible weave.</p>
+      </li>
+      <li class="material-card">
+        <span class="material-sample swatch-leather mat-leather" aria-hidden="true"></span>
+        <h4 data-i18n="mat.leather">Leather</h4>
+        <p data-i18n="mat.leatherText">The look of natural leather: visible grain and a satin sheen. Composition is not claimed in this demo.</p>
+      </li>
+    </ul>
+    <h3 class="home-subhead" data-i18n="home.finishesTitle">Wood and stone</h3>
+    <ul class="home-finish-list">
+      <li><span class="home-finish-sample swatch-wood-oak" aria-hidden="true"></span><span data-i18n="fin.oak">Light oak</span></li>
+      <li><span class="home-finish-sample swatch-wood-walnut-natural" aria-hidden="true"></span><span data-i18n="fin.walnut">Walnut</span></li>
+      <li><span class="home-finish-sample swatch-wood-dark" aria-hidden="true"></span><span data-i18n="fin.dark">Dark-toned wood</span></li>
+      <li><span class="home-finish-sample swatch-stone-travertine" aria-hidden="true"></span><span data-i18n="fin.travertine">Light travertine look</span></li>
+      <li><span class="home-finish-sample swatch-stone-marble" aria-hidden="true"></span><span data-i18n="fin.marble">Light marble look</span></li>
+      <li><span class="home-finish-sample swatch-stone-dark-stone" aria-hidden="true"></span><span data-i18n="fin.darkStone">Dark stone look</span></li>
+    </ul>
+    <p class="fine-print" data-i18n="home.finishesNote">Wood and stone are visual finishes of the demo models: no solid wood or natural stone is claimed.</p>
+    <div class="legs-row">
+      <h3 class="home-subhead" data-i18n="home.legsTitle">Legs</h3>
+      <ul class="legs-list">
+        <li><span class="leg-icon leg-tapered finish-oak" aria-hidden="true"></span><span data-i18n="mat.oak">Light oak - tapered round legs</span></li>
+        <li><span class="leg-icon leg-block finish-walnut" aria-hidden="true"></span><span data-i18n="mat.walnut">Dark wood - square block legs</span></li>
+        <li><span class="leg-icon leg-cone finish-walnut-natural" aria-hidden="true"></span><span data-i18n="mat.walnutCone">Walnut - slender conical legs</span></li>
+        <li><span class="leg-icon leg-post finish-metal" aria-hidden="true"></span><span data-i18n="mat.metal">Black metal - a slim sled frame or thin straight legs, depending on the model</span></li>
+        <li><span class="leg-icon leg-pin finish-brass" aria-hidden="true"></span><span data-i18n="mat.brass">Brass-finish metal - thin round legs</span></li>
+        <li><span class="leg-icon leg-plinth finish-plinth" aria-hidden="true"></span><span data-i18n="mat.plinth">Hidden plinth - a low base set back under the frame</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/pages/home.js?v={{ asset_v }}"></script>{% endblock %}
