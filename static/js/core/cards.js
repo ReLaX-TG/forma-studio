@@ -9,7 +9,7 @@ import { optionText } from './lines.js';
 
 const MAX_SWATCHES = 5;
 // Bumped when the prepared renders are regenerated (browser cache).
-const RENDER_V = '8'; // v12 catalogue previews (same models and look as the configurator)
+const RENDER_V = '9'; // dark showroom catalogue previews (v8: plain beige; rollback copies in artifacts/previews_v12)
 
 function configText(catalog, p, sel) {
   const name = (g) => {

@@ -86,6 +86,15 @@ async function run() {
   record('room: 3D layer covers exactly the photo area',
     Math.abs(canvas.getBoundingClientRect().width - stage.width) < 1 && Math.abs(canvas.getBoundingClientRect().height - stage.height) < 1);
   record('room: sofa placed in front of the camera, on the floor', viewer.mode === 'room' && viewer.getRoom().z < -0.5);
+  {
+    // The studio surroundings (sky + floor) must not cover the user's photo.
+    const gl = viewer.renderer.getContext();
+    viewer.renderer.render(viewer.scene, viewer.camera);
+    const px = new Uint8Array(4);
+    gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    record('room: studio surroundings hidden, the photo shows through',
+      (!viewer.studio || !viewer.studio.group.visible) && px[3] === 0, `alpha ${px[3]}`);
+  }
 
   // tap to place, then drag
   const fire = (type, fx, fy) => {
@@ -186,6 +195,7 @@ async function run() {
   dlg.querySelector('[data-room-remove]').click();
   await wait(200);
   record('room: removing the photo frees the pixels and restores the configurator view', photo.width === 0 && photo.height === 0 && viewer.mode === 'config');
+  record('room: studio surroundings restored after the room', !viewer.studio || viewer.studio.group.visible);
 
   // ---------- close ----------
   dlg.querySelector('[data-room-close]').click();

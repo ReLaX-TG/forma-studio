@@ -62,7 +62,7 @@ def register_devtools(app, root: Path) -> None:
         # interior.*: renders the home page interior and material images
         # from the project's own 3D models (dev tooling, not shipped to visitors).
         if name not in {"unit.html", "unit.test.js", "room.test.js", "interior.html", "interior.js",
-                        "export_glb.html", "export_glb.js", "catalog_shots.js", "catalog_e2e.js", "layout_check.js",
+                        "export_glb.html", "export_glb.js", "catalog_shots.js", "catalog_e2e.js", "layout_check.js", "showroom.js",
                         # Forma Corner from Blender as a light GLB (test view, not the configurator)
                         "forma_corner_web.html", "forma_corner_web.js", "forma_corner_web.css"}:
             abort(404)

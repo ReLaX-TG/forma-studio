@@ -25,7 +25,7 @@ from .validation import read_json
 
 ROOT = Path(__file__).resolve().parent.parent
 THREE_VERSION = "0.170.0"
-ASSET_VERSION = "14"  # 25.11.2026: public test checkout (fictional buyer), noindex
+ASSET_VERSION = "17"  # 29.11.2026: warm studio surroundings in the 3D viewer
 PRODUCT_CODE_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 
 IMPORT_MAP = json.dumps({

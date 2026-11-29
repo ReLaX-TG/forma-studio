@@ -23,6 +23,13 @@ const DEFAULT_LOOK = CATALOGUE_LOOK_ON
   : LEGACY_LOOK;
 import { furnitureLayout, buildFurniture, furnitureMaterialKeys } from './furniture.js';
 import { loadStoneSet, STONE_LOOK } from './finishes.js';
+import { createStudio, STUDIO } from './studio.js';
+
+// "Warm studio" surroundings (29.11.2026): sky + floor in the scene, softer
+// contact shadow. ROLLBACK: ?studio=off (or STUDIO_ON = false) = the previous
+// look (transparent canvas over the page's light gradient, shadow 0.5 / 0.8).
+const STUDIO_ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('studio') !== 'off';
+const ROOM_SHADOW = [0.5, 0.8]; // "view in my room" keeps its own shadow strength
 
 const FABRIC_LOOK = {
   linen: { roughness: 1.0, sheen: 0.12, sheenRoughness: 0.8, normalScale: 0.9 },
@@ -162,6 +169,9 @@ export class SofaViewer {
     this.mode = 'config';
 
     this.setupContactShadow();
+    this.studio = STUDIO_ON ? createStudio() : null;
+    if (this.studio) this.scene.add(this.studio.group);
+    this.setShadowStrength(1);
 
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -320,6 +330,13 @@ export class SofaViewer {
   }
 
   renderContactShadowLocal() {
+    // The studio floor sits at the floor height: keep it out of the depth render.
+    const studioVisible = this.studio ? this.studio.group.visible : false;
+    if (this.studio) this.studio.group.visible = false;
+    try { this.renderContactShadowLayers(); } finally { if (this.studio) this.studio.group.visible = studioVisible; }
+  }
+
+  renderContactShadowLayers() {
     const prevAlpha = this.renderer.getClearAlpha();
     const prevTarget = this.renderer.getRenderTarget();
     for (const layer of this.shadowLayers) layer.plane.visible = false;
@@ -887,6 +904,7 @@ export class SofaViewer {
 
   updateFraming(L, initial) {
     this.layout = L;
+    if (this.studio) this.studio.fit(L.bounds);
     // The key light's shadow box follows the size of the model.
     const b = L.bounds;
     // (A tall shelving unit needs the shadow box to reach its top as well.)
@@ -993,6 +1011,7 @@ export class SofaViewer {
       exposure: this.renderer.toneMappingExposure,
     };
     this.mode = 'room';
+    if (this.studio) this.studio.group.visible = false; // the user's photo shows through
     this.controls.enabled = false;
     this.resizeObserver.unobserve(this.container);
     this.container = container;
@@ -1011,6 +1030,7 @@ export class SofaViewer {
     if (this.mode !== 'room') return;
     const s = this.roomSaved;
     this.mode = 'config';
+    if (this.studio) this.studio.group.visible = true;
     this.resizeObserver.unobserve(this.container);
     this.container = s.container;
     this.container.appendChild(this.renderer.domElement);
@@ -1071,7 +1091,7 @@ export class SofaViewer {
   }
 
   setShadowStrength(k) {
-    const base = [0.5, 0.8];
+    const base = this.mode === 'room' || !this.studio ? ROOM_SHADOW : STUDIO.shadow;
     this.shadowLayers.forEach((layer, i) => { layer.material.opacity = base[i] * k; });
   }
 
@@ -1198,6 +1218,7 @@ export class SofaViewer {
     this.shadowPlaneGeo.dispose();
     this.depthMaterial.dispose();
     this.hBlur.dispose();
+    this.studio?.dispose();
     this.vBlur.dispose();
     this.envTexture?.dispose();
     this.renderer.dispose();

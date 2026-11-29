@@ -1076,3 +1076,104 @@ html { scroll-padding-top: calc(var(--header-h) + 12px); }
   .home-card-media img { transition: none; }
   .home-card:hover .home-card-media img { transform: none; }
 }
+
+/* ---------- "Warm stone" palette (29.11.2026) ----------
+   Shared variables for: Collection, Materials (the "Fabrics and finishes"
+   block of the home page), Configurator, Cart, Checkout and the order
+   confirmation. The rest of the home page, the header and the footer keep the
+   base palette. Inside these pages the base tokens (--bg, --surface, --ink...)
+   are re-pointed to the --ws-* values, so every component follows.
+   Text contrast (WCAG AA): #292722 on #DED7CC 10.4:1, on #F8F5EF 13.7:1;
+   #625C53 on #DED7CC 4.6:1, on #F8F5EF 6.1:1; white on olive 6.3:1;
+   focus ring #1F5FBF on #DED7CC 4.3:1.
+   Thin borders / dividers: #C6BDAF. Form controls (selects, chips, quantity,
+   fields) use the darker #7D7366 border (3.3:1 on the page, 4.3:1 on milk)
+   so they stay visible. */
+:root {
+  --ws-bg: #ded7cc;           /* page and side margins */
+  --ws-surface: #f8f5ef;      /* cards, fields, panels */
+  --ws-surface-hover: #fdfbf7;
+  --ws-tint: #e9e3d9;         /* quiet hover fill on milk */
+  --ws-ink: #292722;          /* main text */
+  --ws-ink-soft: #625c53;     /* secondary text */
+  --ws-line: #c6bdaf;         /* thin borders and dividers */
+  --ws-line-hover: #a89d8e;
+  --ws-control-line: #7d7366; /* borders of form controls */
+}
+body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"] { background: var(--ws-bg); }
+body[data-page="collection"] main, body[data-page="configure"] main, body[data-page="cart"] main, body[data-page="checkout"] main,
+.home .home-finishes {
+  --bg: var(--ws-bg);
+  --bg-tint: var(--ws-tint);
+  --surface: var(--ws-surface);
+  --surface-2: var(--ws-tint);
+  --ink: var(--ws-ink);
+  --ink-soft: var(--ws-ink-soft);
+  --muted: var(--ws-ink-soft);
+  --line: var(--ws-line);
+  --line-strong: var(--ws-line);
+  --control-line: var(--ws-control-line);
+  color: var(--ink);
+}
+/* "View in my room" keeps its own look (base palette), as before. */
+body[data-page="configure"] .room {
+  --bg: #f6f2ec; --bg-tint: #eee8de; --surface: #fbf9f5; --surface-2: #f3eee6;
+  --line: #e2d9cb; --line-strong: #cbbda8; --ink: #2a2a28; --ink-soft: #55524c; --muted: #67635b;
+  --control-line: #cbbda8;
+}
+
+/* shared controls on these pages */
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main :is(.chip, .model-chip, .model-select, .units-switch, .qty) { border-color: var(--control-line); }
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main :is(.chip, .model-chip):hover { border-color: var(--ink); background: var(--ws-surface-hover); }
+:is(body[data-page="collection"], body[data-page="configure"]) main :is(.choice-input:checked + .chip, .model-chip[aria-current="page"]) { background: var(--accent); border-color: var(--accent); color: #fff; }
+:is(body[data-page="collection"], body[data-page="configure"]) main .choice-input:checked + .chip:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main .btn-secondary { background: var(--surface); border-color: var(--ink); color: var(--ink); }
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main .btn-secondary:hover { background: var(--ws-surface-hover); }
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main .btn-ghost { background: var(--surface); border-color: var(--control-line); color: var(--ink); }
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main .btn-ghost:hover { border-color: var(--ink); background: var(--ws-surface-hover); }
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main :is(.btn-primary:disabled, .btn.is-disabled) { background: #b5ab9c; color: #fff; }
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main .btn-link { color: var(--ink); }
+:is(body[data-page="collection"], body[data-page="configure"], body[data-page="cart"], body[data-page="checkout"]) main .btn-link:disabled { color: var(--ink-soft); opacity: 1; }
+
+/* Collection */
+body[data-page="collection"] .col-field select { background-color: var(--surface); border-color: var(--control-line); color: var(--ink); }
+body[data-page="collection"] .col-field select:hover { border-color: var(--ink); }
+body[data-page="collection"] .col-field select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--ink); }
+body[data-page="collection"] .product-tile {
+  box-shadow: 0 1px 2px rgba(41, 39, 34, 0.06);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+body[data-page="collection"] .product-tile:hover { border-color: var(--ws-line-hover); box-shadow: 0 2px 8px rgba(41, 39, 34, 0.08); }
+body[data-page="collection"] .product-tile:focus-within { border-color: var(--ws-line-hover); }
+/* while an image loads: the tone of the showroom wall, not a beige flash */
+body[data-page="collection"] .tile-media { background: #5b5047; }
+body[data-page="collection"] .col-empty { border-color: var(--control-line); }
+
+/* Materials ("Fabrics and finishes" on the home page; texture images unchanged) */
+.home .home-finishes { background: var(--ws-bg); }
+.home .home-finishes .material-card { background: var(--ws-surface); border-color: var(--ws-line); }
+.home .home-finish-list li { background: var(--ws-surface); border: 1px solid var(--ws-line); border-radius: var(--radius-sm); padding: 8px 8px 10px; }
+.home .home-finish-sample { border-radius: 6px; }
+
+/* Configurator: page around the viewer, option cards, lists, hints, sticky price panel.
+   The viewer's own backdrop (the 3D scene background) is unchanged. */
+body[data-page="configure"] .choice:hover { border-color: var(--control-line); }
+body[data-page="configure"] .choice-input:checked + .choice { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #fdfcf8; }
+body[data-page="configure"] .model-select { background-color: var(--surface); }
+body[data-page="configure"] .model-select:hover { border-color: var(--ink); }
+body[data-page="configure"] :is(.viewer-hint, .viewer-busy) { background: rgba(248, 245, 239, 0.92); color: var(--ink-soft); }
+body[data-page="configure"] .viewer-controls { background: rgba(248, 245, 239, 0.95); border-color: var(--ws-line); }
+body[data-page="configure"] :is(.icon-btn, .btn-reset):hover { background: var(--ws-tint); }
+body[data-page="configure"] .cfg-buy { background: var(--surface); border-color: var(--ws-line); box-shadow: 0 -6px 24px rgba(41, 39, 34, 0.1); }
+
+/* Cart */
+body[data-page="cart"] .qty { background: var(--surface); }
+body[data-page="cart"] .qty-btn:hover:not(:disabled) { background: var(--ws-tint); }
+body[data-page="cart"] .qty-btn:disabled { color: #a89d8e; }
+
+/* Checkout and confirmation */
+body[data-page="checkout"] :is(.field input, .field textarea) { background: var(--surface); border-color: var(--control-line); color: var(--ink); }
+body[data-page="checkout"] :is(.field input, .field textarea):hover { border-color: var(--ink); }
+body[data-page="checkout"] .field [aria-invalid="true"] { border-color: var(--err); background: #fdf3f1; }
+/* the demo checkout form sits on a milky panel, like the order summary next to it */
+body[data-page="checkout"] .checkout-form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
