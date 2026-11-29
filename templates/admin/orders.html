@@ -1,0 +1,64 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ t('orders.title') }}{% endblock %}
+{% block main %}
+<h1 class="admin-title">{{ t('orders.title') }}</h1>
+
+<form method="get" action="{{ url_for('admin.orders') }}" class="admin-filters" role="search">
+  <div class="field">
+    <label for="f-q">{{ t('orders.search') }}</label>
+    <input id="f-q" name="q" value="{{ q }}" maxlength="20" placeholder="{{ t('orders.searchPh') }}" autocapitalize="characters" spellcheck="false">
+  </div>
+  <div class="field">
+    <label for="f-status">{{ t('orders.status') }}</label>
+    <select id="f-status" name="status">
+      <option value="">{{ t('orders.allStatuses') }}</option>
+      {% for s in STATUSES %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ t('status.' ~ s) }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-sort">{{ t('orders.sort') }}</label>
+    <select id="f-sort" name="sort">
+      <option value="new" {% if sort == 'new' %}selected{% endif %}>{{ t('orders.newest') }}</option>
+      <option value="old" {% if sort == 'old' %}selected{% endif %}>{{ t('orders.oldest') }}</option>
+    </select>
+  </div>
+  <div class="admin-filter-actions">
+    <button type="submit" class="btn btn-primary btn-sm">{{ t('orders.apply') }}</button>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('admin.orders') }}">{{ t('orders.reset') }}</a>
+  </div>
+</form>
+
+<p class="admin-count" role="status">{{ t('orders.count', n=total) }}</p>
+
+{% if rows %}
+<div class="admin-card admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr>
+      <th scope="col">{{ t('orders.number') }}</th><th scope="col">{{ t('orders.date') }}</th><th scope="col">{{ t('orders.status') }}</th>
+      <th scope="col">{{ t('orders.buyer') }}</th><th scope="col">{{ t('orders.items') }}</th><th scope="col" class="num">{{ t('orders.total') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for o in rows %}
+      <tr>
+        <th scope="row"><a href="{{ url_for('admin.order_detail', public_id=o['public_id']) }}">{{ o['public_id'] }}</a></th>
+        <td>{{ o['created_at']|when }}</td>
+        <td><span class="status-pill status-{{ o['status'] }}">{{ t('status.' ~ o['status']) }}</span></td>
+        <td>{{ o['customer_name'] }}</td>
+        <td class="admin-items">{{ o['items_uk'] if lang == 'uk' else o['items_en'] }}</td>
+        <td class="num">{{ o['total']|money(o['currency']) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pages > 1 %}
+<nav class="admin-pager" aria-label="{{ t('orders.page', n=page_no, pages=pages) }}">
+  {% if page_no > 1 %}<a class="btn btn-secondary btn-sm" href="{{ url_for('admin.orders', page=page_no - 1, **params) }}" rel="prev">{{ t('orders.prev') }}</a>{% endif %}
+  <span>{{ t('orders.page', n=page_no, pages=pages) }}</span>
+  {% if page_no < pages %}<a class="btn btn-secondary btn-sm" href="{{ url_for('admin.orders', page=page_no + 1, **params) }}" rel="next">{{ t('orders.next') }}</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="admin-card">{{ t('orders.none') }}</p>
+{% endif %}
+{% endblock %}

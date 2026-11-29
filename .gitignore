@@ -39,3 +39,6 @@ node_modules/
 
 # Deployment package (built by tools/build_package.py)
 dist/
+
+# Admin session key (generated next to the database)
+secret_key

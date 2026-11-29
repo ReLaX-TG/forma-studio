@@ -37,6 +37,8 @@ class Option:
     is_default: bool
     sort: int
     attrs: dict
+    default_surcharge: int = 0
+    overridden: bool = False
 
 
 @dataclass
@@ -51,40 +53,90 @@ class Product:
     body_height_cm: int
     category: str = "straight"
     attrs: dict = field(default_factory=dict)
+    # v9: shown in the shop (admin); default (seed) values of the fields the
+    # admin may override, and which of them are currently overridden.
+    visible: bool = True
+    defaults: dict = field(default_factory=dict)
+    overridden: set = field(default_factory=set)
     groups: list[str] = field(default_factory=list)
     options: dict[str, dict[str, Option]] = field(default_factory=dict)
     # {(group_a, group_b): {code_a: {code_b, ...}}}
     compat: dict[tuple[str, str], dict[str, set[str]]] = field(default_factory=dict)
 
     @property
+    def description_en(self) -> str:
+        return self.attrs.get("description_en", self.summary_en)
+
+    @property
+    def description_uk(self) -> str:
+        return self.attrs.get("description_uk", self.summary_uk)
+
+    @property
     def construction_group(self) -> str | None:
         return next((g for g in self.groups if g in CONSTRUCTION_GROUPS), None)
 
 
+PRODUCT_OVERRIDE_FIELDS = ("name_en", "name_uk", "summary_en", "summary_uk", "description_en", "description_uk", "base_price")
+
+
 def load_catalog(conn: sqlite3.Connection) -> dict[str, Product]:
+    """All active products, hidden ones included (Product.visible says which).
+    Administrator overrides (product_overrides / option_overrides) are laid
+    over the seed values here, so every price and text the shop uses comes
+    from one place. Callers that serve the shop filter on `visible`."""
     products: dict[str, Product] = {}
+    overrides = {row["code"]: row for row in conn.execute("SELECT * FROM product_overrides")}
     for row in conn.execute("SELECT * FROM products WHERE active = 1 ORDER BY sort, code"):
-        products[row["code"]] = Product(
+        attrs = json.loads(row["attrs"] or "{}")
+        # The configurator description defaults to the *standard* short
+        # description, so editing the short text in the admin does not
+        # silently change the configurator text too.
+        attrs.setdefault("description_en", row["summary_en"])
+        attrs.setdefault("description_uk", row["summary_uk"])
+        p = Product(
             code=row["code"], name_en=row["name_en"], name_uk=row["name_uk"],
             summary_en=row["summary_en"], summary_uk=row["summary_uk"],
             base_price=int(row["base_price"]), currency=row["currency"],
             body_height_cm=int(row["body_height_cm"]),
-            category=row["category"], attrs=json.loads(row["attrs"] or "{}"),
+            category=row["category"], attrs=attrs,
+            visible=bool(row["visible"]) if "visible" in row.keys() else True,
         )
+        p.defaults = {
+            "name_en": p.name_en, "name_uk": p.name_uk, "summary_en": p.summary_en, "summary_uk": p.summary_uk,
+            "description_en": p.description_en, "description_uk": p.description_uk, "base_price": p.base_price,
+        }
+        ov = overrides.get(p.code)
+        if ov is not None:
+            for f in PRODUCT_OVERRIDE_FIELDS:
+                if ov[f] is None:
+                    continue
+                p.overridden.add(f)
+                if f == "base_price":
+                    p.base_price = int(ov[f])
+                elif f.startswith("description_"):
+                    p.attrs = {**p.attrs, f: ov[f]}
+                else:
+                    setattr(p, f, ov[f])
+        products[p.code] = p
     for row in conn.execute("SELECT * FROM option_groups ORDER BY product_code, sort"):
         p = products.get(row["product_code"])
         if p:
             p.groups.append(row["code"])
             p.options[row["code"]] = {}
+    option_ov = {(r["product_code"], r["group_code"], r["code"]): int(r["surcharge"])
+                 for r in conn.execute("SELECT product_code, group_code, code, surcharge FROM option_overrides")}
     for row in conn.execute("SELECT * FROM options WHERE active = 1 ORDER BY product_code, group_code, sort"):
         p = products.get(row["product_code"])
         if p and row["group_code"] in p.options:
+            key = (row["product_code"], row["group_code"], row["code"])
+            default = int(row["surcharge"])
             p.options[row["group_code"]][row["code"]] = Option(
                 group=row["group_code"], code=row["code"],
                 name_en=row["name_en"], name_uk=row["name_uk"],
                 description_en=row["description_en"], description_uk=row["description_uk"],
-                surcharge=int(row["surcharge"]), is_default=bool(row["is_default"]),
+                surcharge=option_ov.get(key, default), is_default=bool(row["is_default"]),
                 sort=int(row["sort"]), attrs=json.loads(row["attrs"]),
+                default_surcharge=default, overridden=key in option_ov,
             )
     for p in products.values():
         # A group left without active options is no longer part of the product.
@@ -243,7 +295,22 @@ def construction_key(product: Product, selection: dict[str, str]) -> str:
 CATEGORY_ORDER = ["straight", "corner", "armchair", "coffee-table", "storage", "dining-table", "chair", "pouf", "ottoman"]
 
 
+def visible_products(products: dict[str, Product]) -> dict[str, Product]:
+    return {code: p for code, p in products.items() if p.visible}
+
+
 def catalog_to_public(products: dict[str, Product]) -> dict:
+    """The shop's catalogue: visible products only. Hidden ones are listed by
+    code and name only, so an old cart can still say *which* product is no
+    longer available (it cannot be configured, priced or ordered)."""
+    hidden = [{
+        "code": p.code,
+        "name": {"en": p.name_en, "uk": p.name_uk},
+        # names of the option groups and options, so the cart can describe the line
+        "groups": [{"code": g, "options": {o.code: {"en": o.name_en, "uk": o.name_uk} for o in p.options[g].values()}}
+                   for g in p.groups],
+    } for p in products.values() if not p.visible]
+    products = visible_products(products)
     out = []
     for p in products.values():
         cheapest = cheapest_selection(p)
@@ -256,7 +323,7 @@ def catalog_to_public(products: dict[str, Product]) -> dict:
             "code": p.code,
             "name": {"en": p.name_en, "uk": p.name_uk},
             "summary": {"en": p.summary_en, "uk": p.summary_uk},
-            "description": {"en": p.attrs.get("description_en", p.summary_en), "uk": p.attrs.get("description_uk", p.summary_uk)},
+            "description": {"en": p.description_en, "uk": p.description_uk},
             "category": p.category,
             "family": p.attrs.get("family", "sofa"),
             "model": p.attrs.get("model", "straight"),
@@ -302,6 +369,7 @@ def catalog_to_public(products: dict[str, Product]) -> dict:
         "categories": sorted({p.category for p in products.values()},
                              key=lambda c: CATEGORY_ORDER.index(c) if c in CATEGORY_ORDER else 99),
         "products": out,
+        "unavailable": hidden,
     }
 
 
@@ -317,6 +385,9 @@ def parse_item(products: dict[str, Product], raw) -> tuple[Product, dict[str, st
     if not isinstance(product_code, str) or product_code not in products:
         raise ApiError(422, "unknown_product")
     product = products[product_code]
+    if not product.visible:
+        # Hidden by the administrator: not sold now (old orders keep their snapshot).
+        raise ApiError(422, "product_unavailable")
 
     options = raw.get("options")
     if not isinstance(options, dict):
@@ -412,7 +483,7 @@ def quote_items(products: dict[str, Product], raw_items, *, strict: bool) -> dic
 
 def catalog_currency(products: dict[str, Product]) -> str:
     """The single currency of the active catalogue (all products must share it)."""
-    currencies = {p.currency for p in products.values()}
+    currencies = {p.currency for p in products.values()} or {"USD"}
     if len(currencies) != 1:
         raise ApiError(503, "catalog_currency_mismatch")
     return currencies.pop()

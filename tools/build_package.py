@@ -29,7 +29,7 @@ INCLUDE_FILES = ["wsgi.py", "run.py", "manage.py", "requirements.txt",
 EXCLUDE = [
     "*/__pycache__/*", "*.pyc", "*.pyo",
     "app/devtools.py",                       # /dev/... tools: local only
-    "*.sqlite3", "*.sqlite3-*", "*.db", "*.bak", "*.backup", ".env", ".env.*", "*.pem", "*.key",
+    "*.sqlite3", "*.sqlite3-*", "*.db", "*secret_key*", "*.bak", "*.backup", ".env", ".env.*", "*.pem", "*.key",
     # previews that no page references any more (kept in the working copy)
     "static/img/renders/forma-one-2seat-linen-sand.webp",
     "static/img/renders/forma-one-3seat-boucle-ivory.webp",
@@ -37,7 +37,7 @@ EXCLUDE = [
 ]
 # Safety net: refuse to build if any of these show up in the package.
 FORBIDDEN = ["artifacts/*", "docs/screenshots/*", "instance/*", "tests/*", ".venv/*", "tools/*",
-             "*.sqlite3", "*.blend", "*.blend1", ".env"]
+             "*.sqlite3", "*.blend", "*.blend1", ".env", "*secret_key*"]
 
 
 def excluded(rel: str) -> bool:

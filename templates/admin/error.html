@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block main %}
+<section class="admin-card" aria-labelledby="err-title">
+  <h1 id="err-title" class="admin-title">{{ code }}</h1>
+  <p>{{ message }}</p>
+  <p><a class="btn btn-secondary" href="{{ url_for('admin.overview') }}">{{ t('nav.overview') }}</a></p>
+</section>
+{% endblock %}

@@ -99,6 +99,7 @@ def create_order(conn: sqlite3.Connection, payload: dict, test_buyer: bool = Fal
     if not isinstance(expected, int) or isinstance(expected, bool) or expected != quote["total"]:
         raise ApiError(409, "price_changed", {"quote": public_quote(quote)})
 
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     conn.execute("BEGIN IMMEDIATE")
     try:
         row = _existing(conn, token)
@@ -112,18 +113,22 @@ def create_order(conn: sqlite3.Connection, payload: dict, test_buyer: bool = Fal
         else:  # pragma: no cover - astronomically unlikely
             raise ApiError(503, "try_again")
         cur = conn.execute(
-            """INSERT INTO orders (public_id, request_token, request_hash, created_at, currency,
+            """INSERT INTO orders (public_id, request_token, request_hash, created_at, status, currency,
                    total, units, customer_name, customer_email, customer_phone, city, street,
                    apartment, comment)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
-                public_id, token, fingerprint, datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                public_id, token, fingerprint, created_at,
                 quote["currency"], quote["total"], quote["units"],
                 customer["name"], customer["email"], customer["phone"], customer["city"],
                 customer["street"], customer.get("apartment", ""), customer.get("comment", ""),
             ),
         )
         _insert_items(conn, cur.lastrowid, quote)
+        conn.execute(
+            "INSERT INTO order_status_history (order_id, at, author, from_status, to_status) VALUES (?, ?, 'customer', NULL, 'new')",
+            (cur.lastrowid, created_at),
+        )
         conn.execute("COMMIT")
     except sqlite3.IntegrityError:
         conn.execute("ROLLBACK")

@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from app import create_app
+from app.migrations import LATEST
 from app import db as dbmod
 from app.seed import PRODUCTS, seed_catalog
 from conftest import CUSTOMER, item, order_payload
@@ -50,10 +51,10 @@ def test_old_pln_orders_keep_currency_and_amounts(tmp_path):
     assert (line["unit_price"], line["line_total"]) == (349000, 349000)
     product = conn.execute("SELECT currency, base_price FROM products WHERE code = 'forma-one'").fetchone()
     assert (product["currency"], product["base_price"]) == ("USD", 129900)
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == LATEST
 
     # A full backup of the old database was written before migrating.
-    backups = list((tmp_path / "backups").glob("forma-*-before-v8.sqlite3"))
+    backups = list((tmp_path / "backups").glob(f"forma-*-before-v{LATEST}.sqlite3"))
     assert len(backups) == 1
     old = sqlite3.connect(backups[0])
     assert old.execute("SELECT currency, base_price FROM products").fetchone() == ("PLN", 349000)

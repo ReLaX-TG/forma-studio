@@ -21,6 +21,14 @@ export class Catalog {
     this.limits = data.limits;
     this.products = new Map(data.products.map((p) => [p.code, p]));
     this.categories = data.categories || [];
+    // Products hidden by the administrator: only code + name, so a cart can say
+    // which product is no longer available (they cannot be configured or ordered).
+    this.unavailable = new Map((data.unavailable || []).map((p) => [p.code, p]));
+  }
+
+  unavailableName(code) {
+    const p = this.unavailable.get(code);
+    return p ? p.name : null;
   }
 
   list() {
@@ -84,7 +92,7 @@ export class Catalog {
   /** Strict check used for cart lines restored from storage. */
   validate(productCode, options) {
     const product = this.product(productCode);
-    if (!product) return { ok: false, reason: 'unknown_product' };
+    if (!product) return { ok: false, reason: this.unavailable.has(productCode) ? 'product_unavailable' : 'unknown_product' };
     if (!options || typeof options !== 'object') return { ok: false, reason: 'invalid_options' };
     const keys = Object.keys(options).sort().join('|');
     const groups = product.groups.map((g) => g.code).sort().join('|');

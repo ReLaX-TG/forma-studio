@@ -1,0 +1,193 @@
+"""Texts of the admin (EN / UK). Server-rendered pages, no JavaScript needed."""
+from __future__ import annotations
+
+STRINGS: dict[str, dict[str, str]] = {
+    # layout
+    "brand": {"en": "Forma Studio admin", "uk": "Адмінка Forma Studio"},
+    "demoBadge": {"en": "Demo", "uk": "Демо"},
+    "nav.overview": {"en": "Overview", "uk": "Огляд"},
+    "nav.orders": {"en": "Orders", "uk": "Замовлення"},
+    "nav.products": {"en": "Products", "uk": "Товари"},
+    "nav.logout": {"en": "Sign out", "uk": "Вийти"},
+    "nav.shop": {"en": "Open the shop", "uk": "Відкрити магазин"},
+    "signedInAs": {"en": "Signed in as {name}", "uk": "Ви увійшли як {name}"},
+    "demoNote": {"en": "Demo store: orders are test orders with a fictional buyer. No payments, e-mails or deliveries.",
+                 "uk": "Демомагазин: замовлення тестові, з вигаданим покупцем. Без оплат, листів і доставки."},
+    # login
+    "login.title": {"en": "Sign in", "uk": "Вхід"},
+    "login.lead": {"en": "Administration of the Forma Studio demo store.", "uk": "Адміністрування демомагазину Forma Studio."},
+    "login.username": {"en": "User name", "uk": "Ім’я користувача"},
+    "login.password": {"en": "Password", "uk": "Пароль"},
+    "login.submit": {"en": "Sign in", "uk": "Увійти"},
+    "login.failed": {"en": "Wrong user name or password.", "uk": "Неправильне ім’я користувача або пароль."},
+    "login.locked": {"en": "Too many failed attempts. Try again in {min} min.", "uk": "Забагато невдалих спроб. Спробуйте знову через {min} хв."},
+    "login.loggedOut": {"en": "You have signed out.", "uk": "Ви вийшли з адмінки."},
+    "login.expired": {"en": "Your session has ended. Please sign in again.", "uk": "Сесія завершилася. Увійдіть знову."},
+    "login.noAdmins": {"en": "No administrator exists yet. Create one on the server: python manage.py create-admin",
+                       "uk": "Адміністратора ще не створено. Створіть його на сервері: python manage.py create-admin"},
+    "csrf.failed": {"en": "The form has expired or was sent from another page. Please try again.",
+                    "uk": "Форма застаріла або надіслана з іншої сторінки. Спробуйте ще раз."},
+    # overview
+    "overview.title": {"en": "Overview", "uk": "Огляд"},
+    "overview.byStatus": {"en": "Demo orders by status", "uk": "Демозамовлення за статусами"},
+    "overview.total": {"en": "All demo orders", "uk": "Усі демозамовлення"},
+    "overview.latest": {"en": "Latest demo orders", "uk": "Останні демозамовлення"},
+    "overview.products": {"en": "Products in the shop", "uk": "Товари в магазині"},
+    "overview.visible": {"en": "{n} of {total} visible", "uk": "Видимих: {n} з {total}"},
+    "overview.allOrders": {"en": "All orders", "uk": "Усі замовлення"},
+    "overview.allProducts": {"en": "All products", "uk": "Усі товари"},
+    "overview.noOrders": {"en": "No orders yet.", "uk": "Замовлень ще немає."},
+    "overview.notRevenue": {"en": "Amounts are demo values of test orders, not revenue.",
+                            "uk": "Суми — демонстраційні значення тестових замовлень, а не дохід."},
+    # statuses
+    "status.new": {"en": "New", "uk": "Нове"},
+    "status.processing": {"en": "Processing", "uk": "В обробці"},
+    "status.completed": {"en": "Completed", "uk": "Завершене"},
+    "status.cancelled": {"en": "Cancelled", "uk": "Скасоване"},
+    # orders
+    "orders.title": {"en": "Demo orders", "uk": "Демозамовлення"},
+    "orders.search": {"en": "Order number", "uk": "Номер замовлення"},
+    "orders.searchPh": {"en": "e.g. FS-2PSM", "uk": "напр. FS-2PSM"},
+    "orders.status": {"en": "Status", "uk": "Статус"},
+    "orders.allStatuses": {"en": "All statuses", "uk": "Усі статуси"},
+    "orders.sort": {"en": "Sort", "uk": "Сортування"},
+    "orders.newest": {"en": "Newest first", "uk": "Спершу нові"},
+    "orders.oldest": {"en": "Oldest first", "uk": "Спершу старі"},
+    "orders.apply": {"en": "Show", "uk": "Показати"},
+    "orders.reset": {"en": "Reset", "uk": "Скинути"},
+    "orders.count": {"en": "{n} order(s)", "uk": "Замовлень: {n}"},
+    "orders.none": {"en": "No orders match.", "uk": "Немає замовлень за цими умовами."},
+    "orders.number": {"en": "Number", "uk": "Номер"},
+    "orders.date": {"en": "Date", "uk": "Дата"},
+    "orders.buyer": {"en": "Buyer (demo)", "uk": "Покупець (демо)"},
+    "orders.items": {"en": "Items", "uk": "Товари"},
+    "orders.total": {"en": "Demo total", "uk": "Демосума"},
+    "orders.open": {"en": "Open", "uk": "Відкрити"},
+    "orders.prev": {"en": "Previous", "uk": "Попередня"},
+    "orders.next": {"en": "Next", "uk": "Наступна"},
+    "orders.page": {"en": "Page {n} of {pages}", "uk": "Сторінка {n} з {pages}"},
+    "orders.units": {"en": "{n} pcs", "uk": "{n} шт."},
+    # order detail
+    "order.title": {"en": "Demo order {id}", "uk": "Демозамовлення {id}"},
+    "order.back": {"en": "Back to orders", "uk": "До списку замовлень"},
+    "order.demo": {"en": "Demo order: fictional buyer, nothing was charged or delivered.",
+                   "uk": "Демозамовлення: вигаданий покупець, нічого не оплачено й не доставлено."},
+    "order.created": {"en": "Placed", "uk": "Оформлено"},
+    "order.buyer": {"en": "Buyer (demo data)", "uk": "Покупець (демодані)"},
+    "order.name": {"en": "Name", "uk": "Ім’я"},
+    "order.email": {"en": "E-mail", "uk": "E-mail"},
+    "order.phone": {"en": "Phone", "uk": "Телефон"},
+    "order.address": {"en": "Address", "uk": "Адреса"},
+    "order.comment": {"en": "Comment", "uk": "Коментар"},
+    "order.lines": {"en": "Items (as ordered)", "uk": "Товари (як у замовленні)"},
+    "order.snapshot": {"en": "Names, options and prices are stored with the order: later catalogue changes do not alter them.",
+                       "uk": "Назви, параметри й ціни збережено разом із замовленням: подальші зміни каталогу їх не змінюють."},
+    "order.unit": {"en": "Unit price", "uk": "Ціна за одиницю"},
+    "order.qty": {"en": "Quantity", "uk": "Кількість"},
+    "order.lineTotal": {"en": "Line total", "uk": "Сума рядка"},
+    "order.total": {"en": "Demo total (merchandise only)", "uk": "Демосума (лише товари)"},
+    "order.dims": {"en": "Dimensions", "uk": "Габарити"},
+    "order.productHidden": {"en": "hidden in the shop", "uk": "прихований у магазині"},
+    "order.statusTitle": {"en": "Status", "uk": "Статус"},
+    "order.changeStatus": {"en": "Change status", "uk": "Змінити статус"},
+    "order.saveStatus": {"en": "Save status", "uk": "Зберегти статус"},
+    "order.cancelHint": {"en": "Orders are never deleted: use “Cancelled” instead.",
+                         "uk": "Замовлення не видаляються: замість цього використовуйте «Скасоване»."},
+    "order.history": {"en": "Status history", "uk": "Історія статусів"},
+    "order.historyCreated": {"en": "created", "uk": "створено"},
+    "order.note": {"en": "Internal note", "uk": "Внутрішня примітка"},
+    "order.noteHint": {"en": "Only visible in the admin.", "uk": "Видно лише в адмінці."},
+    "order.saveNote": {"en": "Save note", "uk": "Зберегти примітку"},
+    "order.author.system": {"en": "system", "uk": "система"},
+    "order.author.customer": {"en": "buyer (checkout)", "uk": "покупець (оформлення)"},
+    # products
+    "products.title": {"en": "Products", "uk": "Товари"},
+    "products.lead": {"en": "Prices and texts apply to new quotes, carts and orders. Placed orders keep their own copy.",
+                      "uk": "Ціни й тексти діють для нових розрахунків, кошиків і замовлень. Оформлені замовлення зберігають свою копію."},
+    "products.name": {"en": "Product", "uk": "Товар"},
+    "products.category": {"en": "Category", "uk": "Категорія"},
+    "products.base": {"en": "Base price", "uk": "Базова ціна"},
+    "products.from": {"en": "From", "uk": "Від"},
+    "products.visibility": {"en": "In the shop", "uk": "У магазині"},
+    "products.visible": {"en": "Visible", "uk": "Видимий"},
+    "products.hidden": {"en": "Hidden", "uk": "Прихований"},
+    "products.edited": {"en": "edited", "uk": "змінено"},
+    "products.edit": {"en": "Edit", "uk": "Редагувати"},
+    "products.hide": {"en": "Hide", "uk": "Приховати"},
+    "products.show": {"en": "Show", "uk": "Показати"},
+    # product edit
+    "product.title": {"en": "Edit {name}", "uk": "Редагування: {name}"},
+    "product.back": {"en": "Back to products", "uk": "До списку товарів"},
+    "product.texts": {"en": "Names and descriptions", "uk": "Назви й описи"},
+    "product.nameEn": {"en": "Name (English)", "uk": "Назва (англійською)"},
+    "product.nameUk": {"en": "Name (Ukrainian)", "uk": "Назва (українською)"},
+    "product.summaryEn": {"en": "Short description (English)", "uk": "Короткий опис (англійською)"},
+    "product.summaryUk": {"en": "Short description (Ukrainian)", "uk": "Короткий опис (українською)"},
+    "product.descEn": {"en": "Configurator description (English)", "uk": "Опис у конфігураторі (англійською)"},
+    "product.descUk": {"en": "Configurator description (Ukrainian)", "uk": "Опис у конфігураторі (українською)"},
+    "product.prices": {"en": "Prices (USD)", "uk": "Ціни (USD)"},
+    "product.base": {"en": "Base price", "uk": "Базова ціна"},
+    "product.priceHint": {"en": "Dollars with up to two decimals, e.g. 1299 or 1299.00.",
+                          "uk": "Долари, до двох знаків після крапки, напр. 1299 або 1299.00."},
+    "product.surcharges": {"en": "Surcharges of the options", "uk": "Доплати за варіанти"},
+    "product.option": {"en": "Option", "uk": "Варіант"},
+    "product.surcharge": {"en": "Surcharge", "uk": "Доплата"},
+    "product.default": {"en": "standard {v}", "uk": "стандартно {v}"},
+    "product.visibility": {"en": "Visibility", "uk": "Видимість"},
+    "product.visibleLabel": {"en": "Show this product in the shop", "uk": "Показувати товар у магазині"},
+    "product.visibleHint": {"en": "A hidden product disappears from the catalogue and cannot be ordered. Old orders keep it; carts that hold it say it is unavailable.",
+                            "uk": "Прихований товар зникає з каталогу, його не можна замовити. Старі замовлення його зберігають; кошики показують, що він недоступний."},
+    "product.save": {"en": "Save changes", "uk": "Зберегти зміни"},
+    "product.saved": {"en": "Changes saved.", "uk": "Зміни збережено."},
+    "product.noChanges": {"en": "Nothing changed.", "uk": "Змін немає."},
+    "product.errors": {"en": "Please correct the marked fields. Nothing was saved.", "uk": "Виправте позначені поля. Нічого не збережено."},
+    "product.fromNow": {"en": "Current price of the cheapest configuration: {v}", "uk": "Поточна ціна найдешевшої комплектації: {v}"},
+    "product.openShop": {"en": "Open in the configurator", "uk": "Відкрити в конфігураторі"},
+    "product.shownAgain": {"en": "{name} is visible in the shop again.", "uk": "{name} знову видно в магазині."},
+    "product.nowHidden": {"en": "{name} is hidden in the shop.", "uk": "{name} приховано в магазині."},
+    # validation
+    "err.required": {"en": "Required.", "uk": "Обов’язкове поле."},
+    "err.length": {"en": "{min}-{max} characters.", "uk": "Від {min} до {max} символів."},
+    "err.money": {"en": "Enter an amount like 1299 or 1299.00 (0 – {max}).", "uk": "Введіть суму на кшталт 1299 або 1299.00 (0 – {max})."},
+    "err.note": {"en": "At most {max} characters.", "uk": "Не більше {max} символів."},
+    "err.status": {"en": "Unknown status.", "uk": "Невідомий статус."},
+    # flash
+    "flash.statusSaved": {"en": "Status changed to “{status}”.", "uk": "Статус змінено на «{status}»."},
+    "flash.statusSame": {"en": "The order already has this status.", "uk": "Замовлення вже має цей статус."},
+    "flash.noteSaved": {"en": "Note saved.", "uk": "Примітку збережено."},
+    "nf": {"en": "Not found.", "uk": "Не знайдено."},
+    "lang": {"en": "Language", "uk": "Мова"},
+}
+
+GROUPS = {
+    "size": ("Size", "Розмір"), "chaise": ("Chaise side", "Сторона шезлонга"), "fabric": ("Upholstery", "Оббивка"),
+    "color": ("Colour", "Колір"), "legs": ("Legs", "Ніжки"), "diameter": ("Diameter", "Діаметр"),
+    "wood": ("Wood finish", "Дерево"), "length": ("Length", "Довжина"), "stone": ("Stone finish", "Камінь"),
+    "top": ("Top", "Стільниця"), "metal": ("Metal", "Метал"), "width": ("Width", "Ширина"),
+    "carcass": ("Body", "Корпус"), "fronts": ("Fronts", "Фасади"), "base": ("Base", "Основа"),
+    "handles": ("Handles", "Ручки"), "height": ("Height", "Висота"), "sections": ("Sections", "Секції"),
+    "layout": ("Layout", "Компонування"), "shape": ("Shape", "Форма"),
+}
+
+CATEGORIES = {
+    "straight": ("Straight sofas", "Прямі дивани"), "corner": ("Corner sofas", "Кутові дивани"),
+    "armchair": ("Armchairs", "Крісла"), "coffee-table": ("Coffee tables", "Журнальні столи"),
+    "storage": ("Media & shelving", "Тумби й стелажі"), "dining-table": ("Dining tables", "Обідні столи"),
+    "chair": ("Chairs", "Стільці"), "pouf": ("Poufs & benches", "Пуфи й лавки"), "ottoman": ("Poufs & benches", "Пуфи й лавки"),
+}
+
+
+def translate(lang: str, key: str, **kw) -> str:
+    entry = STRINGS.get(key)
+    text = (entry.get(lang) or entry.get("en")) if entry else key
+    return text.format(**kw) if kw else text
+
+
+def group_name(lang: str, code: str) -> str:
+    en, uk = GROUPS.get(code, (code, code))
+    return uk if lang == "uk" else en
+
+
+def category_name(lang: str, code: str) -> str:
+    en, uk = CATEGORIES.get(code, (code, code))
+    return uk if lang == "uk" else en

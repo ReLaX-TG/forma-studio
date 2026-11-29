@@ -54,6 +54,17 @@ export function configDetails(catalog, productCode, options) {
   const product = catalog.product(productCode);
   const name = (g) => optionLabel(catalog, product, g, options[g]);
   const rows = [];
+  const hidden = !product && catalog.unavailable ? catalog.unavailable.get(productCode) : null;
+  if (hidden && hidden.groups) {
+    // Hidden by the shop: its own groups, with the option names the server sent.
+    for (const g of hidden.groups) {
+      if (options[g.code] === undefined) continue;
+      const o = g.options[options[g.code]];
+      rows.push([t(`group.${g.code}`), o ? loc(o) : options[g.code]]);
+    }
+    return el('dl', { class: 'line-details' },
+      rows.map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))));
+  }
   if (product && catalog.isFurniture(product)) {
     // Own parameter schema: one row per group, in the catalogue order
     // (upholstery and colour stay together, as for the sofas).
@@ -83,13 +94,16 @@ export function configDetails(catalog, productCode, options) {
 
 export function productName(catalog, productCode) {
   const p = catalog.product(productCode);
-  return p ? loc(p.name) : productCode;
+  if (p) return loc(p.name);
+  const hidden = catalog.unavailableName ? catalog.unavailableName(productCode) : null;
+  return hidden ? loc(hidden) : productCode;
 }
 
 /** Why a stored line cannot be ordered (from Catalog.validate). */
 export function unavailableText(catalog, line, check) {
   const product = catalog.product(line.product);
   if (check.reason === 'unknown_product') return t('cart.unavailableProduct');
+  if (check.reason === 'product_unavailable') return t('cart.productHidden');
   if (check.reason === 'unknown_option' && product) {
     // The option may still exist on other products: show its name, not its code.
     const code = line.options[check.group];

@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ t('overview.title') }}{% endblock %}
+{% block main %}
+<h1 class="admin-title">{{ t('overview.title') }}</h1>
+
+<section aria-labelledby="ov-status">
+  <h2 id="ov-status" class="admin-subtitle">{{ t('overview.byStatus') }}</h2>
+  <ul class="admin-stats">
+    <li class="admin-stat"><span class="admin-stat-label">{{ t('overview.total') }}</span><strong class="admin-stat-value">{{ total }}</strong></li>
+    {% for s in STATUSES %}
+    <li class="admin-stat">
+      <a href="{{ url_for('admin.orders', status=s) }}">
+        <span class="admin-stat-label"><span class="status-pill status-{{ s }}">{{ t('status.' ~ s) }}</span></span>
+        <strong class="admin-stat-value">{{ counts[s] }}</strong>
+      </a>
+    </li>
+    {% endfor %}
+    <li class="admin-stat">
+      <a href="{{ url_for('admin.products') }}">
+        <span class="admin-stat-label">{{ t('overview.products') }}</span>
+        <strong class="admin-stat-value">{{ visible }}</strong>
+        <span class="admin-muted">{{ t('overview.visible', n=visible, total=product_total) }}</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<section class="admin-card" aria-labelledby="ov-latest">
+  <div class="admin-card-head">
+    <h2 id="ov-latest" class="admin-subtitle">{{ t('overview.latest') }}</h2>
+    <a class="admin-link" href="{{ url_for('admin.orders') }}">{{ t('overview.allOrders') }}</a>
+  </div>
+  {% if latest %}
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th scope="col">{{ t('orders.number') }}</th><th scope="col">{{ t('orders.date') }}</th><th scope="col">{{ t('orders.status') }}</th><th scope="col">{{ t('orders.buyer') }}</th><th scope="col" class="num">{{ t('orders.total') }}</th></tr></thead>
+      <tbody>
+        {% for o in latest %}
+        <tr>
+          <th scope="row"><a href="{{ url_for('admin.order_detail', public_id=o['public_id']) }}">{{ o['public_id'] }}</a></th>
+          <td>{{ o['created_at']|when }}</td>
+          <td><span class="status-pill status-{{ o['status'] }}">{{ t('status.' ~ o['status']) }}</span></td>
+          <td>{{ o['customer_name'] }}</td>
+          <td class="num">{{ o['total']|money(o['currency']) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="admin-muted">{{ t('overview.notRevenue') }}</p>
+  {% else %}
+  <p>{{ t('overview.noOrders') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

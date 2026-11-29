@@ -1,0 +1,81 @@
+{% extends "admin/base.html" %}
+{% set pname = p.name_uk if lang == 'uk' else p.name_en %}
+{% block title %}{{ pname }}{% endblock %}
+{% macro err(name) %}{% if errors.get(name) %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro inv(name) %}{% if errors.get(name) %}aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}{% endmacro %}
+{% block main %}
+<p><a class="admin-link" href="{{ url_for('admin.products') }}">← {{ t('product.back') }}</a></p>
+<div class="admin-head">
+  <h1 class="admin-title">{{ t('product.title', name=pname) }}</h1>
+  {% if p.visible %}<a class="admin-link" href="/configure/{{ p.code }}" target="_blank" rel="noopener">{{ t('product.openShop') }} ↗</a>{% endif %}
+</div>
+<p class="admin-muted">{{ t('products.lead') }}</p>
+
+<form method="post" action="{{ url_for('admin.product_save', code=p.code) }}" class="admin-form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="admin-grid">
+    <div class="admin-col">
+      <section class="admin-card" aria-labelledby="p-texts">
+        <h2 id="p-texts" class="admin-subtitle">{{ t('product.texts') }}</h2>
+        <div class="field-grid">
+          {% for f, label in [('name_en', 'product.nameEn'), ('name_uk', 'product.nameUk')] %}
+          <div class="field"><label for="p-{{ f }}">{{ t(label) }}</label>
+            <input id="p-{{ f }}" name="{{ f }}" value="{{ values[f] }}" maxlength="80" required {{ inv(f) }}>{{ err(f) }}</div>
+          {% endfor %}
+          {% for f, label in [('summary_en', 'product.summaryEn'), ('summary_uk', 'product.summaryUk')] %}
+          <div class="field field-wide"><label for="p-{{ f }}">{{ t(label) }}</label>
+            <textarea id="p-{{ f }}" name="{{ f }}" rows="2" maxlength="300" required {{ inv(f) }}>{{ values[f] }}</textarea>{{ err(f) }}</div>
+          {% endfor %}
+          {% for f, label in [('description_en', 'product.descEn'), ('description_uk', 'product.descUk')] %}
+          <div class="field field-wide"><label for="p-{{ f }}">{{ t(label) }}</label>
+            <textarea id="p-{{ f }}" name="{{ f }}" rows="4" maxlength="1200" required {{ inv(f) }}>{{ values[f] }}</textarea>{{ err(f) }}</div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <div class="admin-col">
+      <section class="admin-card" aria-labelledby="p-vis">
+        <h2 id="p-vis" class="admin-subtitle">{{ t('product.visibility') }}</h2>
+        <label class="admin-check"><input type="checkbox" name="visible" value="1" {% if values['visible'] %}checked{% endif %}> {{ t('product.visibleLabel') }}</label>
+        <p class="admin-muted">{{ t('product.visibleHint') }}</p>
+      </section>
+
+      <section class="admin-card" aria-labelledby="p-prices">
+        <h2 id="p-prices" class="admin-subtitle">{{ t('product.prices') }}</h2>
+        <div class="field">
+          <label for="p-base">{{ t('product.base') }} <span class="admin-muted">({{ t('product.default', v=p.defaults['base_price']|money) }})</span></label>
+          <input id="p-base" name="base_price" value="{{ values['base_price'] }}" inputmode="decimal" maxlength="12" required aria-describedby="p-base-hint{% if errors.get('base_price') %} e-base_price{% endif %}" {% if errors.get('base_price') %}aria-invalid="true"{% endif %}>
+          <p class="admin-muted" id="p-base-hint">{{ t('product.priceHint') }}</p>
+          {{ err('base_price') }}
+        </div>
+        <p class="admin-muted">{{ t('product.fromNow', v=from_price|money) }}</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="admin-card" aria-labelledby="p-opts">
+    <h2 id="p-opts" class="admin-subtitle">{{ t('product.surcharges') }}</h2>
+    <div class="admin-option-groups">
+      {% for gc in p.groups %}
+      <fieldset class="admin-option-group">
+        <legend>{{ group_name(gc) }}</legend>
+        {% for o in p.options[gc].values()|sort(attribute='sort') %}
+        {% set key = 'opt__' ~ gc ~ '__' ~ o.code %}
+        <div class="admin-option">
+          <label for="{{ key }}">{{ o.name_uk if lang == 'uk' else o.name_en }}{% if o.overridden %} <span class="admin-tag">{{ t('products.edited') }}</span>{% endif %}
+            <span class="admin-muted">{{ t('product.default', v=o.default_surcharge|money) }}</span></label>
+          <input id="{{ key }}" name="{{ key }}" value="{{ values['options'][(gc, o.code)] }}" inputmode="decimal" maxlength="10" required {{ inv(key) }}>
+          {{ err(key) }}
+        </div>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="admin-save-bar">
+    <button type="submit" class="btn btn-primary">{{ t('product.save') }}</button>
+  </div>
+</form>
+{% endblock %}

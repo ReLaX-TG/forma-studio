@@ -1,0 +1,94 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ order['public_id'] }}{% endblock %}
+{% block main %}
+<p><a class="admin-link" href="{{ url_for('admin.orders') }}">← {{ t('order.back') }}</a></p>
+<div class="admin-head">
+  <h1 class="admin-title">{{ t('order.title', id=order['public_id']) }}</h1>
+  <span class="status-pill status-{{ order['status'] }}">{{ t('status.' ~ order['status']) }}</span>
+</div>
+<p class="msg is-info">{{ t('order.demo') }}</p>
+
+<div class="admin-grid">
+  <div class="admin-col">
+    <section class="admin-card" aria-labelledby="o-lines">
+      <h2 id="o-lines" class="admin-subtitle">{{ t('order.lines') }}</h2>
+      <p class="admin-muted">{{ t('order.snapshot') }}</p>
+      <ul class="admin-lines">
+        {% for l in lines %}
+        {% set r = l.row %}
+        <li class="admin-line">
+          <div class="admin-line-head">
+            <strong>{{ l.name }}</strong>
+            <span class="admin-muted">{{ r['product_code'] }}{% if l.hidden %} · <span class="status-pill status-cancelled">{{ t('order.productHidden') }}</span>{% endif %}</span>
+          </div>
+          <dl class="admin-dl">
+            {% for o in l.options %}
+            <div><dt>{{ group_name(o['group']) }}</dt><dd>{{ o['name'][lang] if o['name'] is mapping else o['name'] }}{% if o.get('surcharge') %} <span class="admin-muted">(+{{ o['surcharge']|money(order['currency']) }})</span>{% endif %}</dd></div>
+            {% endfor %}
+            <div><dt>{{ t('order.dims') }}</dt><dd>{{ r['width_cm'] }} × {{ r['depth_cm'] }} × {{ r['height_cm'] }} cm</dd></div>
+            <div><dt>{{ t('order.unit') }}</dt><dd>{{ r['unit_price']|money(order['currency']) }}</dd></div>
+            <div><dt>{{ t('order.qty') }}</dt><dd>{{ r['quantity'] }}</dd></div>
+            <div><dt>{{ t('order.lineTotal') }}</dt><dd><strong>{{ r['line_total']|money(order['currency']) }}</strong></dd></div>
+          </dl>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="admin-total"><span>{{ t('order.total') }}</span> <strong>{{ order['total']|money(order['currency']) }}</strong></p>
+    </section>
+
+    <section class="admin-card" aria-labelledby="o-buyer">
+      <h2 id="o-buyer" class="admin-subtitle">{{ t('order.buyer') }}</h2>
+      <dl class="admin-dl">
+        <div><dt>{{ t('order.created') }}</dt><dd>{{ order['created_at']|when }}</dd></div>
+        <div><dt>{{ t('order.name') }}</dt><dd>{{ order['customer_name'] }}</dd></div>
+        <div><dt>{{ t('order.email') }}</dt><dd>{{ order['customer_email'] }}</dd></div>
+        <div><dt>{{ t('order.phone') }}</dt><dd>{{ order['customer_phone'] }}</dd></div>
+        <div><dt>{{ t('order.address') }}</dt><dd>{{ order['street'] }}{% if order['apartment'] %}, {{ order['apartment'] }}{% endif %}, {{ order['city'] }}</dd></div>
+        {% if order['comment'] %}<div><dt>{{ t('order.comment') }}</dt><dd class="admin-pre">{{ order['comment'] }}</dd></div>{% endif %}
+      </dl>
+    </section>
+  </div>
+
+  <div class="admin-col">
+    <section class="admin-card" aria-labelledby="o-status">
+      <h2 id="o-status" class="admin-subtitle">{{ t('order.changeStatus') }}</h2>
+      <form method="post" action="{{ url_for('admin.order_status', public_id=order['public_id']) }}" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <fieldset class="admin-radios">
+          <legend class="visually-hidden">{{ t('order.statusTitle') }}</legend>
+          {% for s in STATUSES %}
+          <label class="admin-radio"><input type="radio" name="status" value="{{ s }}" {% if s == order['status'] %}checked{% endif %}> <span class="status-pill status-{{ s }}">{{ t('status.' ~ s) }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <p class="admin-muted">{{ t('order.cancelHint') }}</p>
+        <button type="submit" class="btn btn-primary">{{ t('order.saveStatus') }}</button>
+      </form>
+    </section>
+
+    <section class="admin-card" aria-labelledby="o-note">
+      <h2 id="o-note" class="admin-subtitle">{{ t('order.note') }}</h2>
+      <form method="post" action="{{ url_for('admin.order_note', public_id=order['public_id']) }}" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label for="o-note-text">{{ t('order.noteHint') }}</label>
+          <textarea id="o-note-text" name="note" rows="4" maxlength="2000">{{ note }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-secondary">{{ t('order.saveNote') }}</button>
+      </form>
+    </section>
+
+    <section class="admin-card" aria-labelledby="o-history">
+      <h2 id="o-history" class="admin-subtitle">{{ t('order.history') }}</h2>
+      <ol class="admin-history">
+        {% for h in history %}
+        <li>
+          <span class="admin-muted">{{ h['at']|when }}</span>
+          <span>{% if h['from_status'] %}<span class="status-pill status-{{ h['from_status'] }}">{{ t('status.' ~ h['from_status']) }}</span> → {% else %}{{ t('order.historyCreated') }}: {% endif %}<span class="status-pill status-{{ h['to_status'] }}">{{ t('status.' ~ h['to_status']) }}</span></span>
+          <span class="admin-muted">{{ t('order.author.' ~ h['author']) if h['author'] in ('system', 'customer') else h['author'] }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+</div>
+{% endblock %}

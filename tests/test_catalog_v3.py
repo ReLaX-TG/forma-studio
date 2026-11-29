@@ -4,6 +4,7 @@ import json
 import sqlite3
 
 from app import create_app
+from app.migrations import LATEST
 from app import db as dbmod
 from app.catalog import load_catalog, unit_price, valid_selections
 from conftest import CUSTOMER, order_payload
@@ -367,13 +368,13 @@ def test_migration_v2_to_v3_keeps_orders_and_backs_up(tmp_path):
     old_item = sqlite3.connect(db).execute("SELECT * FROM order_items").fetchone()
     create_app({"TESTING": True, "DATABASE": str(db)})
     conn = dbmod.connect(str(db))
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 8
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == LATEST
     assert [r[0] for r in conn.execute("SELECT code FROM products ORDER BY sort")] == PRODUCT_CODES
     item = conn.execute("SELECT * FROM order_items").fetchone()
     assert tuple(item)[:len(old_item)] == old_item and item["spec_json"] == "{}"
     assert tuple(conn.execute("SELECT public_id, total, currency FROM orders").fetchone()) == ("FS-V2ORDER1", 129900, "USD")
     assert conn.execute("SELECT base_price FROM products WHERE code='forma-one'").fetchone()[0] == 129900
-    backups = list((tmp_path / "backups").glob("forma-*-before-v8.sqlite3"))
+    backups = list((tmp_path / "backups").glob(f"forma-*-before-v{LATEST}.sqlite3"))
     assert len(backups) == 1
     old = sqlite3.connect(backups[0])
     assert old.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 1

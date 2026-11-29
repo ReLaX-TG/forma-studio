@@ -85,7 +85,7 @@ function render() {
     if (!v.ok) {
       // Explained, never replaced silently: the customer decides to edit or remove it.
       invalid += 1;
-      li.append(el('p', { class: 'msg is-error', role: 'note', text: `${unavailableText(state.catalog, line, v)} ${t('cart.unavailableHint')}` }));
+      li.append(el('p', { class: 'msg is-error', role: 'note', text: `${unavailableText(state.catalog, line, v)} ${t(state.catalog.product(line.product) ? 'cart.unavailableHint' : 'cart.removeHint')}` }));
       li.append(el('div', { class: 'line-actions' },
         state.catalog.product(line.product)
           ? el('a', { class: 'btn btn-ghost', href: editHref(line), text: t('cart.edit') }) : null,

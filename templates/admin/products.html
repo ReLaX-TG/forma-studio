@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ t('products.title') }}{% endblock %}
+{% block main %}
+<h1 class="admin-title">{{ t('products.title') }}</h1>
+<p class="admin-muted">{{ t('products.lead') }}</p>
+<div class="admin-card admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr>
+      <th scope="col">{{ t('products.name') }}</th><th scope="col">{{ t('products.category') }}</th>
+      <th scope="col" class="num">{{ t('products.base') }}</th><th scope="col" class="num">{{ t('products.from') }}</th>
+      <th scope="col">{{ t('products.visibility') }}</th><th scope="col"><span class="visually-hidden">{{ t('products.edit') }}</span></th>
+    </tr></thead>
+    <tbody>
+      {% for r in rows %}
+      {% set p = r.p %}
+      <tr>
+        <th scope="row">
+          <a href="{{ url_for('admin.product_edit', code=p.code) }}">{{ p.name_uk if lang == 'uk' else p.name_en }}</a>
+          {% if r.edited %}<span class="admin-tag">{{ t('products.edited') }}</span>{% endif %}
+          <span class="admin-muted admin-code">{{ p.code }}</span>
+        </th>
+        <td>{{ category_name(p.category) }}</td>
+        <td class="num">{{ p.base_price|money(p.currency) }}</td>
+        <td class="num">{{ r['from']|money(p.currency) }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.product_visibility', code=p.code) }}" class="admin-inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="visible" value="{{ '0' if p.visible else '1' }}">
+            <span class="status-pill {{ 'status-completed' if p.visible else 'status-cancelled' }}">{{ t('products.visible') if p.visible else t('products.hidden') }}</span>
+            <button type="submit" class="btn btn-secondary btn-sm" aria-label="{{ (t('products.hide') if p.visible else t('products.show')) }}: {{ p.name_uk if lang == 'uk' else p.name_en }}">{{ t('products.hide') if p.visible else t('products.show') }}</button>
+          </form>
+        </td>
+        <td><a class="btn btn-primary btn-sm" href="{{ url_for('admin.product_edit', code=p.code) }}" aria-label="{{ t('products.edit') }}: {{ p.name_uk if lang == 'uk' else p.name_en }}">{{ t('products.edit') }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

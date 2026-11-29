@@ -7,6 +7,12 @@ v3 - larger catalogue: products get `category` and `attrs`, order lines get
      `spec_json` (construction, dimensions and supports snapshot). New
      products and options are added by stable codes; existing products,
      options and all orders keep their IDs and values.
+v9 - administration: products.visible, orders.admin_note, order statuses
+     new | processing | completed | cancelled (old 'demo_received' -> 'new'),
+     a first status-history row for every existing order. The new tables
+     (admins, login_attempts, order_status_history, product/option overrides,
+     admin_audit) are created by schema.sql. Orders, prices and the catalogue
+     are not changed.
 
 Before migrating a database that already has data, a full copy is written to
 instance/backups/ with SQLite's online backup API. Every step is safe to run
@@ -20,7 +26,7 @@ from pathlib import Path
 
 from .seed import seed_catalog
 
-LATEST = 8
+LATEST = 9
 
 # table -> [(column, DDL)] added in v3
 V3_COLUMNS = {
@@ -31,6 +37,11 @@ V3_COLUMNS = {
     "order_items": [
         ("spec_json", "TEXT NOT NULL DEFAULT '{}'"),
     ],
+}
+# table -> [(column, DDL)] added in v9
+V9_COLUMNS = {
+    "products": [("visible", "INTEGER NOT NULL DEFAULT 1")],
+    "orders": [("admin_note", "TEXT NOT NULL DEFAULT ''")],
 }
 
 
@@ -51,7 +62,7 @@ def _columns(conn: sqlite3.Connection, table: str) -> set[str]:
 
 def ensure_v3_columns(conn: sqlite3.Connection) -> list[str]:
     added = []
-    for table, cols in V3_COLUMNS.items():
+    for table, cols in [*V3_COLUMNS.items(), *V9_COLUMNS.items()]:
         existing = _columns(conn, table)
         for name, ddl in cols:
             if name not in existing:
@@ -120,5 +131,28 @@ def migrate(conn: sqlite3.Connection, db_path: str) -> list[str]:
         # prices and orders unchanged; Forma Ottoman is listed under the new
         # "Poufs & benches" category.
         notes.append("catalogue extended (v8): 12 living and dining products added; existing products, prices and orders unchanged")
+    if version < 9:
+        notes += migrate_v9_orders(conn, had_data)
     conn.execute(f"PRAGMA user_version = {LATEST}")
     return notes
+
+
+def migrate_v9_orders(conn: sqlite3.Connection, had_data: bool) -> list[str]:
+    """Old status 'demo_received' becomes 'new'; every order without a status
+    history gets its first row (author 'system', at the order's creation time)."""
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        renamed = conn.execute("UPDATE orders SET status = 'new' WHERE status = 'demo_received'").rowcount
+        seeded = conn.execute(
+            """INSERT INTO order_status_history (order_id, at, author, from_status, to_status)
+               SELECT o.id, o.created_at, 'system', NULL, o.status FROM orders o
+               WHERE NOT EXISTS (SELECT 1 FROM order_status_history h WHERE h.order_id = o.id)"""
+        ).rowcount
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
+    if not had_data:
+        return []
+    return [f"orders updated (v9): {renamed} status(es) 'demo_received' -> 'new', {seeded} first history row(s); "
+            "admin tables added; orders, prices and catalogue unchanged"]

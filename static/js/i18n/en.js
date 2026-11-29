@@ -240,6 +240,8 @@ export default {
   'cart.fabricColor': 'Upholstery and colour',
   'cart.unavailable': 'This configuration is no longer available and cannot be ordered.',
   'cart.unavailableProduct': 'This product is no longer in the catalogue.',
+  'cart.removeHint': 'Nothing was changed automatically: remove it to continue.',
+  'cart.productHidden': 'This product is currently not available, so it cannot be ordered.',
   'cart.unavailableOption': 'The {group} “{value}” is no longer offered for this product.',
   'cart.unavailableCombo': 'This combination of options is no longer offered.',
   'cart.unavailableHint': 'Nothing was changed automatically: edit or remove it to continue.',

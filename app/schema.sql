@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS products (
     currency        TEXT NOT NULL DEFAULT 'USD',
     body_height_cm  INTEGER NOT NULL CHECK (body_height_cm > 0),
     active          INTEGER NOT NULL DEFAULT 1,
+    -- v9: shown in the shop (set only by the admin; the seed never changes it).
+    visible         INTEGER NOT NULL DEFAULT 1,
     sort            INTEGER NOT NULL DEFAULT 0,
     -- v3: catalogue category (straight | corner | armchair | ottoman) and
     -- JSON attributes: 3D model kind/style, fixed dimensions of products
@@ -62,7 +64,8 @@ CREATE TABLE IF NOT EXISTS orders (
     request_token   TEXT NOT NULL UNIQUE,
     request_hash    TEXT NOT NULL,
     created_at      TEXT NOT NULL,
-    status          TEXT NOT NULL DEFAULT 'demo_received',
+    -- v9: new | processing | completed | cancelled (orders are never deleted)
+    status          TEXT NOT NULL DEFAULT 'new',
     currency        TEXT NOT NULL,
     total           INTEGER NOT NULL CHECK (total >= 0),
     units           INTEGER NOT NULL CHECK (units > 0),
@@ -72,7 +75,9 @@ CREATE TABLE IF NOT EXISTS orders (
     city            TEXT NOT NULL,
     street          TEXT NOT NULL,
     apartment       TEXT NOT NULL DEFAULT '',
-    comment         TEXT NOT NULL DEFAULT ''
+    comment         TEXT NOT NULL DEFAULT '',
+    -- v9: internal note of the administrator (never shown to the buyer)
+    admin_note      TEXT NOT NULL DEFAULT ''
 );
 
 -- Each line is a full snapshot: later catalogue changes never alter it.
@@ -97,3 +102,72 @@ CREATE TABLE IF NOT EXISTS order_items (
     spec_json       TEXT NOT NULL DEFAULT '{}',
     UNIQUE (order_id, line_no)
 );
+
+-- ---------- v9: administration ----------
+
+-- Administrators. Passwords only as salted hashes (werkzeug scrypt);
+-- accounts are created with `manage.py create-admin`, never from the web.
+CREATE TABLE IF NOT EXISTS admins (
+    id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+    username             TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash        TEXT NOT NULL,
+    created_at           TEXT NOT NULL,
+    password_changed_at  TEXT NOT NULL
+);
+
+-- Failed sign-ins (by IP and by user name) for the attempt limit.
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    key     TEXT NOT NULL,
+    at      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS login_attempts_key ON login_attempts (key, at);
+
+-- Status history of every order (who changed it and when).
+CREATE TABLE IF NOT EXISTS order_status_history (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id     INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+    at           TEXT NOT NULL,
+    author       TEXT NOT NULL,
+    from_status  TEXT,
+    to_status    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS order_status_history_order ON order_status_history (order_id, at);
+
+-- Catalogue changes made in the admin. The seed (init-db, migrations) keeps
+-- the default values in products/options; these rows are laid over them, so
+-- an upgrade never undoes an administrator's change. NULL = use the default.
+CREATE TABLE IF NOT EXISTS product_overrides (
+    code            TEXT PRIMARY KEY REFERENCES products(code),
+    name_en         TEXT,
+    name_uk         TEXT,
+    summary_en      TEXT,
+    summary_uk      TEXT,
+    description_en  TEXT,
+    description_uk  TEXT,
+    base_price      INTEGER CHECK (base_price IS NULL OR base_price >= 0),
+    updated_at      TEXT NOT NULL,
+    updated_by      TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS option_overrides (
+    product_code    TEXT NOT NULL,
+    group_code      TEXT NOT NULL,
+    code            TEXT NOT NULL,
+    surcharge       INTEGER NOT NULL CHECK (surcharge >= 0),
+    updated_at      TEXT NOT NULL,
+    updated_by      TEXT NOT NULL,
+    PRIMARY KEY (product_code, group_code, code)
+);
+
+-- Audit log of administrative changes (prices, texts, visibility, statuses,
+-- notes, sign-ins). Never contains passwords or secrets.
+CREATE TABLE IF NOT EXISTS admin_audit (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    at        TEXT NOT NULL,
+    author    TEXT NOT NULL,
+    action    TEXT NOT NULL,
+    target    TEXT NOT NULL DEFAULT '',
+    details   TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS admin_audit_at ON admin_audit (at);

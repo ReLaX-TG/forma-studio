@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 
 import re
+from datetime import timedelta
 
 from flask import Flask, abort, jsonify, render_template, request
 from markupsafe import Markup
@@ -67,6 +68,12 @@ def _checkout_mode() -> str:
     return "form" if os.environ.get("FORMA_CHECKOUT", "").strip().lower() == "form" else "test"
 
 
+def _secure_cookies() -> bool:
+    """FORMA_SECURE_COOKIES=1 behind HTTPS: the admin cookie is then sent only over HTTPS.
+    Off by default, because the local server is plain http://127.0.0.1."""
+    return os.environ.get("FORMA_SECURE_COOKIES", "").strip() == "1"
+
+
 def _noindex() -> bool:
     """FORMA_NOINDEX: on unless explicitly "0" - pages ask search engines not to index them."""
     return os.environ.get("FORMA_NOINDEX", "1").strip() != "0"
@@ -88,9 +95,28 @@ def create_app(test_config: dict | None = None) -> Flask:
         SEND_FILE_MAX_AGE_DEFAULT=_static_max_age(),
         CHECKOUT_MODE=_checkout_mode(),
         NOINDEX=_noindex(),
+        # Admin session (the shop itself has no session): signed cookie only
+        # for /admin, not readable by scripts, not sent cross-site; ends after
+        # 8 hours at the latest (and after 30 min of inactivity, see admin.py).
+        SESSION_COOKIE_NAME="forma_admin",
+        SESSION_COOKIE_PATH="/admin",
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Strict",
+        SESSION_COOKIE_SECURE=_secure_cookies(),
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
     )
     if test_config:
         app.config.update(test_config)
+    hops = os.environ.get("FORMA_PROXY_HOPS", "").strip()
+    if hops.isdigit() and 0 < int(hops) <= 3:
+        # Behind a reverse proxy (nginx, Caddy, a hosting front end): trust exactly
+        # that many X-Forwarded-* hops, so the sign-in limit sees the visitor's IP.
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=int(hops), x_proto=int(hops), x_host=int(hops))
+    if not app.config.get("SECRET_KEY"):
+        # FORMA_SECRET_KEY or a random key kept next to the database (outside Git).
+        from .auth import load_secret_key
+        app.config["SECRET_KEY"] = load_secret_key(app.config["DATABASE"])
     app.json.ensure_ascii = False
 
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
@@ -147,7 +173,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         if not PRODUCT_CODE_RE.fullmatch(code):
             abort(404)
         product = load_catalog(dbmod.get_db()).get(code)
-        if product is None:
+        if product is None or not product.visible:  # hidden by the admin = not offered now
             abort(404)
         return render_template("configure.html", page="configure", product=product)
 
@@ -168,6 +194,10 @@ def create_app(test_config: dict | None = None) -> Flask:
         status, body = create_order(dbmod.get_db(), data, test_buyer=app.config["CHECKOUT_MODE"] == "test")
         return jsonify(body), status
 
+    # ---------- administration ----------
+    from .admin import bp as admin_bp
+    app.register_blueprint(admin_bp)
+
     # ---------- dev tooling (off unless FORMA_DEV_TOOLS=1) ----------
     if app.config.get("DEV_TOOLS", os.environ.get("FORMA_DEV_TOOLS") == "1"):
         try:
@@ -186,6 +216,13 @@ def create_app(test_config: dict | None = None) -> Flask:
         if request.path.startswith("/api/"):
             code = {413: "payload_too_large", 404: "not_found", 405: "method_not_allowed"}.get(err.code, "http_error")
             return jsonify({"error": {"code": code}}), err.code
+        if request.path.startswith("/admin") and err.code in (403, 404, 405):
+            from flask import g, session
+            from .admin_i18n import translate
+            g.lang = session.get("lang", "en")
+            key = "csrf.failed" if err.code == 403 else "nf"
+            return render_template("admin/error.html", page="admin-error", code=err.code,
+                                   message=translate(g.lang, key)), err.code
         if err.code == 404:
             return render_template("404.html", page="notfound"), 404
         return err

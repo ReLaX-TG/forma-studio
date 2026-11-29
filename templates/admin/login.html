@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ t('login.title') }}{% endblock %}
+{% block main %}
+<section class="admin-card admin-login" aria-labelledby="login-title">
+  <h1 id="login-title" class="admin-title">{{ t('login.title') }}</h1>
+  <p class="admin-muted">{{ t('login.lead') }}</p>
+  {% if not has_admins %}<p class="msg is-info">{{ t('login.noAdmins') }}</p>{% endif %}
+  <form method="post" action="{{ url_for('admin.login') }}" class="admin-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <div class="field">
+      <label for="a-user">{{ t('login.username') }}</label>
+      <input id="a-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required value="{{ username or '' }}">
+    </div>
+    <div class="field">
+      <label for="a-pass">{{ t('login.password') }}</label>
+      <input id="a-pass" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">{{ t('login.submit') }}</button>
+  </form>
+</section>
+{% endblock %}
