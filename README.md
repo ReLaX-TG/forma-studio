@@ -1,108 +1,105 @@
-# Forma Studio — 3D-конфігуратор меблів (демо)
+# Forma Studio — 3D furniture configurator (demo)
 
-> **EN:** A portfolio demo furniture store: 18 pieces for the living and dining room, each with an
-> interactive Three.js configurator, server-side pricing and compatibility rules (Flask + SQLite,
-> demo prices in USD), EN/UA interface, a cart and an idempotent **test** checkout with a fictional
-> buyer. Not a real shop: nothing is sold, charged or delivered.
+Forma Studio is a portfolio demo of an online furniture store. A shopper picks one of 18 pieces,
+sets the size or layout, upholstery, colour, wood or stone, and sees every change in 3D together
+with the dimensions and the price. The configuration then goes to the cart and through a **test**
+checkout. Prices are for demonstration only, in US dollars.
 
-Forma Studio — демонстраційний інтернет-магазин меблів для портфоліо. Покупець вибирає один із
-18 товарів, налаштовує розмір або конструкцію, оббивку, колір, дерево чи камінь і бачить кожну
-зміну в 3D разом із габаритами й ціною. Потім додає комплектацію в кошик і оформлює
-**тестове** замовлення. Ціни демонстраційні, у доларах США.
+Not a real shop: nothing is sold, charged or delivered.
 
-![Каталог](docs/images/collection.jpg)
+![Collection](docs/images/collection.jpg)
 
-| Конфігуратор: світлий диван | Конфігуратор: темний диван |
+| Configurator: light sofa | Configurator: dark sofa |
 |---|---|
 | ![Forma One](docs/images/configurator-forma-one.jpg) | ![Forma Slim](docs/images/configurator-forma-slim.jpg) |
 
-| Кошик | Телефон (375 px) |
+| Cart | Phone (375 px) |
 |---|---|
-| ![Кошик](docs/images/cart.jpg) | ![Мобільний конфігуратор](docs/images/mobile-configurator.jpg) |
+| ![Cart](docs/images/cart.jpg) | ![Mobile configurator](docs/images/mobile-configurator.jpg) |
 
-## Можливості
+## Features
 
-- **Каталог із 18 товарів у 8 категоріях.** Фільтр за категорією й ціною, сортування, картки з
-  прев'ю, згенерованими з тих самих 3D-моделей.
-- **3D-конфігуратор для кожного товару (Three.js):**
-  - обертання, наближення, «Reset view», режим презентації на весь екран;
-  - тепла студія: процедурне небо й підлога без текстур, м'яка контактна тінь;
-  - кожна опція змінює модель, а габарити показуються в дюймах або сантиметрах;
-  - запасне статичне зображення, якщо WebGL 2 недоступний.
-- **«View in my room».** Приблизна примірка на фото користувача. Фото не надсилається на сервер і
-  не зберігається.
-- **Ціни й сумісність перевіряє сервер.** Браузер показує попередній розрахунок, а сервер рахує
-  суму заново й ігнорує ціни від клієнта. Якщо сума змінилася, сервер відповідає `409
-  price_changed`, і покупець має підтвердити нову суму.
-- **Кошик** у `localStorage`: кількість, редагування комплектації, повторне відкриття в
-  конфігураторі.
-- **Тестове оформлення.** Жодних полів для персональних даних: кожне замовлення зберігається з
-  вигаданим покупцем. Повторне надсилання захищене токеном запиту (ідемпотентність).
-- **Адмінкабінет `/admin`:**
-  - захищений вхід, огляд;
-  - замовлення: пошук, фільтр, статуси, примітки, історія;
-  - редагування назв, описів, цін, доплат і видимості товарів;
-  - журнал змін.
+- **Collection of 18 pieces in 8 categories.** Filter by category and price, sorting, cards with
+  previews rendered from the same 3D models.
+- **A 3D configurator for every piece (Three.js):**
+  - orbit, zoom, "Reset view", full-screen presentation mode;
+  - warm studio: procedural sky and floor without textures, soft contact shadow;
+  - every option changes the model; dimensions are shown in inches or centimetres;
+  - static fallback image when WebGL 2 is not available.
+- **"View in my room".** A rough preview on the shopper's own photo. The photo is never sent to
+  the server or stored.
+- **Prices and compatibility are checked on the server.** The browser shows an estimate; the
+  server recalculates the total and ignores client prices. If the total has changed, the server
+  answers `409 price_changed` and the shopper confirms the new amount.
+- **Cart** in `localStorage`: quantities, editing a configuration, reopening it in the configurator.
+- **Test checkout.** No personal data fields: every order is stored with a fictional buyer.
+  Repeated submissions are protected by a request token (idempotency).
+- **Admin dashboard at `/admin`:**
+  - secure sign-in and an overview;
+  - orders: search, filter, statuses, internal notes, status history;
+  - editing product names, descriptions, prices, option surcharges and visibility;
+  - audit log of changes.
 
-  Інструкція — у [QUICKSTART.md](QUICKSTART.md#адмінкабінет).
-- **Інтерфейс:** англійська й українська мови, адаптивна верстка (перевірено на 375, 768 і 1280 px), клавіатурна
-  навігація, видимий фокус, контраст за WCAG AA.
+  Step-by-step guide (in Ukrainian): [QUICKSTART.md](QUICKSTART.md#адмінкабінет).
+- **Interface:** English and Ukrainian, responsive layout (checked at 375, 768 and 1280 px),
+  keyboard navigation, visible focus, WCAG AA contrast.
 
-### Товари
+### Products
 
-| Категорія | Товари (код) | Ціна від |
+| Category | Products (code) | From |
 |---|---|---|
-| Прямі дивани | Forma One (`forma-one`), Forma Slim (`forma-slim`), Forma Lounge (`forma-lounge`) | $1,299 / $1,099 / $1,799 |
-| Кутовий диван | Forma Corner (`forma-corner`), шезлонг ліворуч або праворуч | $2,499 |
-| Крісло | Forma Armchair (`forma-armchair`) | $849 |
-| Журнальні столи | Forma Table Round, Table Oval, Table Nest | $549 / $899 / $499 |
-| Зберігання | Forma Media (тумба), Forma Shelf (стелаж) | $1,099 / $649 |
-| Обідній стіл | Forma Dining | $1,299 |
-| Стільці | Forma Chair Wood, Chair Soft, Chair Wrap | $249 / $329 / $449 |
-| Пуфи й лавка | Forma Ottoman, Pouf Round, Pouf Square, Bench | $499 / $299 / $379 / $549 |
+| Sofas | Forma One (`forma-one`), Forma Slim (`forma-slim`), Forma Lounge (`forma-lounge`) | $1,299 / $1,099 / $1,799 |
+| Corner sofa | Forma Corner (`forma-corner`), chaise on the left or right | $2,499 |
+| Armchair | Forma Armchair (`forma-armchair`) | $849 |
+| Coffee tables | Forma Table Round, Table Oval, Table Nest | $549 / $899 / $499 |
+| Storage | Forma Media (media console), Forma Shelf (shelving unit) | $1,099 / $649 |
+| Dining table | Forma Dining | $1,299 |
+| Chairs | Forma Chair Wood, Chair Soft, Chair Wrap | $249 / $329 / $449 |
+| Ottomans and bench | Forma Ottoman, Pouf Round, Pouf Square, Bench | $499 / $299 / $379 / $549 |
 
-Кожен товар має стабільне посилання `/configure/<код>`.
+Every product has a stable link `/configure/<code>`.
 
-## Стек
+## Stack
 
-- **Фронтенд:** HTML, CSS, JavaScript (ES-модулі без фреймворку), Three.js 0.170.0 — локальна
-  копія в `static/vendor/three/`. Збирання й npm не потрібні.
-- **Сервер:** Python 3.13, Flask 3.1, SQLite; для production-режиму waitress 3.0.
-- **Тести:** pytest для сервера і браузерні тести для фронтенду.
+- **Front end:** HTML, CSS, JavaScript (ES modules, no framework), Three.js 0.170.0 — a local
+  copy in `static/vendor/three/`. No build step or npm needed.
+- **Server:** Python 3.13, Flask 3.1, SQLite; waitress 3.0 for production mode.
+- **Tests:** pytest for the server and in-browser tests for the front end.
 
 ```
 FormaStudio/
-├── app/                 Flask: сторінки, API, каталог і ціни, замовлення, міграції, схема бази
-├── templates/           HTML-шаблони
+├── app/                 Flask: pages, API, catalogue and pricing, orders, admin, migrations, schema
+├── templates/           HTML templates (shop and admin)
 ├── static/
 │   ├── css/styles.css
-│   ├── js/core/         мова, кошик, API, каталог, картки
-│   ├── js/i18n/         словники en.js і uk.js
-│   ├── js/pages/        логіка сторінок
-│   ├── js/viewer/       3D: переглядач, моделі товарів, матеріали, студія (studio.js)
-│   ├── models/          GLB-моделі Forma Corner і Forma One (~10 МБ)
-│   ├── assets/          текстури й HDRI Poly Haven (CC0) + копії 512 px для телефонів
-│   ├── img/             прев'ю товарів, зразки матеріалів, зображення головної
+│   ├── js/core/         language, cart, API, catalogue, cards
+│   ├── js/i18n/         dictionaries en.js and uk.js
+│   ├── js/pages/        page logic
+│   ├── js/viewer/       3D: viewer, product models, materials, studio (studio.js)
+│   ├── models/          GLB models of Forma Corner and Forma One (~10 MB)
+│   ├── assets/          Poly Haven textures and HDRI (CC0) + 512 px copies for phones
+│   ├── img/             product previews, material swatches, home page images
 │   └── vendor/three/    Three.js r170 + LICENSE
-├── tests/               pytest; tests/browser/ — браузерні тести
-├── scripts/             serve.py (запуск), dev_run.py (службовий режим), завантаження ресурсів
-├── tools/               збирання пакета для сервера, архів сцен Blender, скрипти Blender
-├── docs/                ліцензії ресурсів, розгортання, нотатки
-├── manage.py            init-db, backup, restore, purge-orders, stats
-├── wsgi.py              точка входу для WSGI-сервера
-└── run.py               вбудований сервер Flask для розробки
+├── tests/               pytest; tests/browser/ — in-browser tests
+├── scripts/             serve.py (run), dev_run.py (developer mode), asset download
+├── tools/               server package builder, Blender scene archive, Blender scripts
+├── docs/                asset licences, deployment, notes
+├── manage.py            init-db, create-admin, set-password, list-admins, backup, restore, purge-orders, stats
+├── wsgi.py              WSGI entry point
+└── run.py               Flask development server
 ```
 
-## Вимоги
+## Requirements
 
-- Python **3.13** (перевірено на 3.13.17), Windows 10/11 або Linux / macOS.
-- Сучасний браузер із WebGL 2. Перевірено в браузерах на Chromium (Chrome, Edge) і на справжньому
-  телефоні в локальній мережі; Firefox і Safari окремо не перевірялися.
-- Інтернет потрібен лише для встановлення пакетів Python. Усі ресурси сайту лежать у репозиторії.
+- Python **3.13** (tested on 3.13.17), Windows 10/11 or Linux / macOS.
+- A modern browser with WebGL 2. Tested in Chromium-based browsers (Chrome, Edge) and on a real
+  phone over the local network; Firefox and Safari were not tested separately.
+- Internet access is only needed to install the Python packages. All site assets are in the
+  repository.
 
-## Встановлення
+## Installation
 
-Windows, PowerShell, у папці репозиторію:
+Windows, PowerShell, in the repository folder:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -118,153 +115,176 @@ python3.13 -m venv .venv
 .venv/bin/python manage.py init-db
 ```
 
-`manage.py init-db` створює початкову базу `instance/forma.sqlite3` з каталогом (18 товарів,
-316 активних опцій) і без замовлень. Команду можна запускати повторно: вона оновлює каталог, не
-дублює записи й не видаляє замовлення. Шлях до бази змінюється змінною `FORMA_DATABASE`.
+`manage.py init-db` creates the initial database `instance/forma.sqlite3` with the catalogue
+(18 products, 316 active options) and no orders or administrators. It is safe to run again: it
+updates the catalogue, does not duplicate rows, does not delete orders and keeps admin edits. The
+database path is set with `FORMA_DATABASE`.
 
-## Локальний запуск
+## Running locally
 
 ```powershell
 .venv\Scripts\python.exe scripts\serve.py
 ```
 
-Відкрийте **http://127.0.0.1:8000/**. Сервер waitress слухає лише `127.0.0.1`, режим debug і
-автоматичний перезапуск вимкнені. Зупинка — `Ctrl+C`. У Windows можна просто двічі клацнути
-`start.bat`.
+Open **http://127.0.0.1:8000/**. The waitress server listens on `127.0.0.1` only; debug mode and
+auto-reload are off. Stop it with `Ctrl+C`. On Windows you can also double-click `start.bat`.
 
-- **Інший порт:** `$env:FORMA_SERVE_PORT = "8001"` у PowerShell, `FORMA_SERVE_PORT=8001` у bash.
-- **Перегляд із телефона в тій самій мережі Wi-Fi:** лише на вимогу, через
-  `scripts\serve.py --lan`. Деталі — у [QUICKSTART.md](QUICKSTART.md).
-- **Вбудований сервер Flask для розробки:** `.venv\Scripts\python.exe run.py` →
-  http://127.0.0.1:5001/.
+- **Another port:** `$env:FORMA_SERVE_PORT = "8001"` in PowerShell, `FORMA_SERVE_PORT=8001` in bash.
+- **Viewing from a phone on the same Wi-Fi:** only on demand, with `scripts\serve.py --lan`.
+  Details are in [QUICKSTART.md](QUICKSTART.md).
+- **Flask development server:** `.venv\Scripts\python.exe run.py` → http://127.0.0.1:5001/.
 
-### Адмінкабінет
+### Admin dashboard
+
+There is no public sign-up and no default password. An administrator is created by a command on
+the machine that holds the database:
 
 ```powershell
-.venv\Scripts\python.exe manage.py create-admin ІМ'Я
+.venv\Scripts\python.exe manage.py create-admin NAME
 ```
 
-| Огляд | Замовлення | Товар |
+| Overview | Order | Product |
 |---|---|---|
-| ![Огляд адмінки](docs/images/admin-overview.jpg) | ![Сторінка замовлення](docs/images/admin-order.jpg) | ![Редагування товару](docs/images/admin-product.jpg) |
+| ![Admin overview](docs/images/admin-overview.jpg) | ![Order page](docs/images/admin-order.jpg) | ![Product editing](docs/images/admin-product.jpg) |
 
-Пароль команда запитає двічі, введення не відображається. Далі відкрийте
-**http://127.0.0.1:8000/admin/**. Зміна пароля — `manage.py set-password ІМ'Я`. Докладно — у
-[QUICKSTART.md](QUICKSTART.md#адмінкабінет).
+The command asks for the password twice without echoing it (at least 12 characters, not
+containing the user name). Then open **http://127.0.0.1:8000/admin/**.
 
-**Безпека адмінки:**
-- паролі зберігаються лише як хеші scrypt;
-- CSRF-токен і перевірка джерела запиту на кожному POST;
-- 5 невдалих спроб входу за 15 хвилин блокують IP та ім'я на 15 хвилин;
-- cookie сесії `HttpOnly`, `SameSite=Strict`, лише для шляху `/admin`;
-- сесія закінчується після 30 хвилин без дій або через 8 годин.
+- Change a password: `manage.py set-password NAME` (ends that administrator's open sessions).
+- List administrators: `manage.py list-admins`.
 
-### Налаштування (змінні оточення)
+**Admin security:**
+- passwords are stored only as scrypt hashes;
+- a CSRF token and a same-origin check on every POST;
+- 5 failed sign-ins within 15 minutes lock the IP address and the user name for 15 minutes;
+- the session cookie is `HttpOnly`, `SameSite=Strict` and limited to the `/admin` path;
+- a session ends after 30 minutes of inactivity or 8 hours after sign-in;
+- every change of prices, texts, visibility and statuses is written to the `admin_audit` table
+  (time, author, what changed; never passwords).
 
-Ключ сесій адмінки генерується автоматично при першому запуску й зберігається у файлі
-`secret_key` поруч із базою (`instance/`, поза Git). Інших секретів застосунок не потребує, файл
-`.env` не потрібен.
+Catalogue edits are stored as overrides on top of the seed catalogue. They apply right away to
+the shop, the configurator, the cart and new orders. Placed orders keep their own names, options
+and prices.
 
-| Змінна | За замовчуванням | Призначення |
+### Configuration (environment variables)
+
+The admin session key is generated on first start and stored in a `secret_key` file next to the
+database (`instance/`, outside Git). The app needs no other secrets and no `.env` file.
+
+| Variable | Default | Purpose |
 |---|---|---|
-| `FORMA_DATABASE` | `instance/forma.sqlite3` | шлях до бази SQLite |
-| `FORMA_CHECKOUT` | `test` | `test` — тестове оформлення з вигаданим покупцем; `form` — повна форма (лише локально) |
-| `FORMA_NOINDEX` | `1` | заголовок `X-Robots-Tag: noindex` і мета-тег robots |
-| `FORMA_DEV_TOOLS` | не задано | `1` вмикає службові маршрути `/dev/…` (тести, рендери) |
-| `FORMA_SERVE_PORT` | `8000` | порт для `scripts/serve.py` |
-| `FORMA_SECRET_KEY` | не задано | ключ сесій адмінки (≥ 32 символи); без нього використовується згенерований `secret_key` поруч із базою |
-| `FORMA_SECURE_COOKIES` | не задано | `1` за HTTPS: cookie адмінки надсилається лише через HTTPS |
+| `FORMA_DATABASE` | `instance/forma.sqlite3` | SQLite database path |
+| `FORMA_CHECKOUT` | `test` | `test` — test checkout with a fictional buyer; `form` — full form (local use only) |
+| `FORMA_NOINDEX` | `1` | `X-Robots-Tag: noindex` header and robots meta tag |
+| `FORMA_DEV_TOOLS` | not set | `1` enables the developer routes `/dev/…` (tests, renders) |
+| `FORMA_SERVE_PORT` | `8000` | port for `scripts/serve.py` |
+| `FORMA_SECRET_KEY` | not set | admin session key (≥ 32 characters); without it the generated `secret_key` next to the database is used |
+| `FORMA_SECURE_COOKIES` | not set | `1` behind HTTPS: the admin cookie is sent over HTTPS only |
+| `FORMA_PROXY_HOPS` | not set | `1`–`3` behind a reverse proxy: number of trusted proxies for the client IP and scheme |
 
-Резервна копія й відновлення бази: `manage.py backup <файл>` і `manage.py restore <файл>`. Див.
-[QUICKSTART.md](QUICKSTART.md). Як підготувати публікацію на хостингу, описано в
-[docs/deploy.md](docs/deploy.md).
+### Backup and restore
 
-## Тести
+```powershell
+.venv\Scripts\python.exe manage.py backup "..\backups\forma-backup.sqlite3"
+.venv\Scripts\python.exe manage.py restore "..\backups\forma-backup.sqlite3"
+```
 
-Серверні:
+`backup` works while the site is running, verifies the copy and never overwrites an existing
+file. `restore` checks the copy's integrity first and keeps the current database as
+`instance/forma.before-restore-<time>.sqlite3`; stop the server before restoring. A backup
+contains everything, including administrator accounts (password hashes only), so keep it as
+carefully as the database itself. After a restore, check the accounts with
+`manage.py list-admins`; use `create-admin` or `set-password` if needed. Preparing a hosted
+deployment is described in [docs/deploy.md](docs/deploy.md).
+
+## Tests
+
+Server:
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-Кожен тест працює з тимчасовою базою. Тести покривають:
-- каталог і допустимі комплектації, ціни в цілих центах;
-- підміну ціни клієнтом, некоректні й екстремальні значення;
-- транзакційне збереження, повтор після втраченої відповіді, конфлікт токена, паралельні запити;
-- міграції бази, тестове оформлення, noindex, вимкнені за замовчуванням службові маршрути;
-- журнал помилок без персональних даних, а також команди backup / restore / purge;
-- адмінка: вхід і вихід, закриті маршрути, CSRF, обмеження спроб, прапорці cookie, закінчення сесії,
-  хеші паролів, статуси й історія, редагування цін і доплат, приховування товару, збереження
-  даних оформлених замовлень, міграція v8 → v9, команди create-admin / set-password.
+Every test uses a temporary database. The tests cover:
+- the catalogue and valid configurations, prices in whole cents;
+- client price tampering, invalid and extreme values;
+- transactional saving, a retry after a lost response, token conflicts, concurrent requests;
+- database migrations, test checkout, noindex, developer routes off by default;
+- an error log without personal data, and the backup / restore / purge commands;
+- admin: sign-in and sign-out, protected routes, CSRF, the attempt limit, cookie flags, session
+  expiry, password hashes, statuses and history, price and surcharge editing, hiding a product,
+  placed orders keeping their data, the v8 → v9 migration, the create-admin / set-password
+  commands.
 
-Браузерні тести потребують службового сервера:
+The in-browser tests need the developer server:
 
 ```powershell
 .venv\Scripts\python.exe scripts\dev_run.py
 ```
 
-Потім відкрийте:
-- **http://127.0.0.1:5002/dev/tests/unit.html** — кошик, формати, кадрування 3D (64 тести);
-- **http://127.0.0.1:5002/dev/tests/room.html?devshot=1** — презентація й «View in my room»
-  (35 тестів, ~30 с; результат унизу сторінки).
+Then open:
+- **http://127.0.0.1:5002/dev/tests/unit.html** — cart, formats, 3D framing (64 tests);
+- **http://127.0.0.1:5002/dev/tests/room.html?devshot=1** — presentation mode and "View in my room"
+  (35 tests, ~30 s; results at the bottom of the page).
 
-### Перемикачі для ручної перевірки
+### Switches for manual checks
 
-Додаються до адреси сторінки:
-- `?simulate=no-webgl` — запасне зображення замість 3D;
-- `?simulate=viewer-error` або `?simulate=texture-error` — помилка завантаження з кнопкою «Try again»;
-- `?simulate=no-storage` — без `localStorage`;
-- `?simulate=lost-response` на `/checkout` — замовлення збережене, але відповідь «загубилася»;
-- `?studio=off` — 3D без студійного оточення (попередній вигляд);
-- `?look=v11` — попередній вигляд матеріалів процедурних моделей.
+Add to a page URL:
+- `?simulate=no-webgl` — fallback image instead of 3D;
+- `?simulate=viewer-error` or `?simulate=texture-error` — loading error with a "Try again" button;
+- `?simulate=no-storage` — no `localStorage`;
+- `?simulate=lost-response` on `/checkout` — the order is saved but the response is "lost";
+- `?studio=off` — 3D without the studio surroundings (previous look);
+- `?look=v11` — previous material look of the procedural models.
 
-## Як влаштовані ціни
+## How pricing works
 
-- Усі суми — цілі числа в центах USD (`129900` = $1,299.00).
-- Ціна за одиницю = базова ціна моделі + доплати за вибрані опції.
-- Тарифи демонстраційні: їх обрано порівнянням зі схожими меблями в американських магазинах;
-  джерела — у [docs/pricing-research.md](docs/pricing-research.md).
-- Податки й доставка не розраховуються.
-- Збережені замовлення не змінюються після оновлення каталогу.
+- All amounts are whole US cents (`129900` = $1,299.00).
+- Unit price = the model's base price + surcharges of the selected options.
+- The rates are for demonstration: they were chosen by comparing similar furniture in US stores;
+  sources are in [docs/pricing-research.md](docs/pricing-research.md).
+- Taxes and delivery are not calculated.
+- Saved orders do not change when the catalogue is updated.
 
-## Ресурси й ліцензії
+## Assets and licences
 
-Повний перелік — у [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) і
-[docs/assets.md](docs/assets.md). Коротко:
-- **Three.js** — ліцензія MIT, файл LICENSE збережено;
-- **текстури тканин і дерева та HDRI** — Poly Haven, CC0;
-- **3D-моделі, процедурні матеріали й прев'ю** створені в межах проєкту;
-- **зображення в шапці головної** створене за допомогою AI, і сайт про це повідомляє.
+The full list is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+[docs/assets.md](docs/assets.md). In short:
+- **Three.js** — MIT licence, its LICENSE file is kept;
+- **fabric and wood textures and the HDRI** — Poly Haven, CC0;
+- **3D models, procedural materials and previews** were made within this project;
+- **the home page hero image** was made with AI, and the site says so.
 
-Ліцензію на власний код проєкту ще не обрано (див. «Обмеження»).
+A licence for the project's own code has not been chosen yet (see "Limitations").
 
 ## AI-assisted development
 
-Проєкт створено з допомогою AI-асистента (Claude, Anthropic) у режимі агента. Асистент писав код,
-тести й документацію за технічним завданням автора, запускав тести й перевіряв роботу в браузері.
-Обсяг, дизайн і обмеження визначав автор.
+The project was built with an AI assistant (Claude, Anthropic) working as an agent. The assistant
+wrote the code, tests and documentation from the author's brief, ran the tests and checked the
+result in a browser. The author defined the scope, design and limits.
 
-## Обмеження демоверсії
+## Limitations of the demo
 
-- **Це не магазин:** немає оплати, облікових записів, адмін-панелі, доставки й складського обліку.
-- **Замовлення тестові:** зберігаються лише в локальній SQLite-базі з вигаданим покупцем.
-  Переглядати їх і змінювати статуси можна в адмінкабінеті.
-- **Адмінкабінет базовий:**
-  - один рівень прав (усі адміністратори рівноправні);
-  - адміністраторів створюють лише командою на сервері;
-  - немає листів, SMS і оплат;
-  - немає завантаження файлів і редактора 3D-моделей.
-- **3D-моделі стилізовані,** не фотореалістичні; кольори на екрані наближені. «Шкіра», камінь і
-  дерево — візуальні оздоблення; склад і матеріали не заявляються.
-- **Ціни демонстраційні:** це не прайс виробника.
-- **Перше відкриття конфігуратора** завантажує 1–3 МБ текстур (на телефоні менше), а Forma Corner
-  і Forma One — ще 2,5–4,4 МБ GLB-моделі.
-- **«View in my room»** — приблизна візуалізація з ручним налаштуванням перспективи, а не
-  вимірювання.
-- **Справжній повноекранний режим** залежить від браузера; якщо його не дозволено, працює
-  накладка на все вікно.
-- **Публікація на хостингу** у цьому репозиторії не налаштована. Публічний сервер потребує
-  HTTPS, постійного диска для SQLite і резервних копій (див. [docs/deploy.md](docs/deploy.md)).
-- **Ліцензію на код** автор ще не обрав. Без файлу LICENSE код за замовчуванням не можна
-  повторно використовувати.
+- **Not a shop:** no payments, customer accounts, delivery or stock management.
+- **Orders are test orders:** stored only in the local SQLite database with a fictional buyer.
+  They can be viewed and their statuses changed in the admin dashboard.
+- **The admin dashboard is basic:**
+  - a single permission level (all administrators are equal);
+  - administrators are created only by a command on the server;
+  - no e-mails, SMS or payments;
+  - no file uploads and no 3D model editor.
+- **The 3D models are stylised,** not photorealistic; on-screen colours are approximate.
+  "Leather", stone and wood are visual finishes; no composition or materials are claimed.
+- **Prices are for demonstration:** this is not a manufacturer's price list.
+- **The first configurator visit** downloads 1–3 MB of textures (less on phones); Forma Corner and
+  Forma One add 2.5–4.4 MB of GLB models.
+- **"View in my room"** is an approximate visualisation with manual perspective adjustment, not a
+  measurement.
+- **True full-screen mode** depends on the browser; if it is not allowed, a full-window overlay is
+  used.
+- **Hosting is not set up** in this repository. A public server needs HTTPS, a persistent disk for
+  SQLite and backups (see [docs/deploy.md](docs/deploy.md)).
+- **No licence for the code** has been chosen yet. Without a LICENSE file the code may not be
+  reused by default.
+- **Some documents are in Ukrainian:** [QUICKSTART.md](QUICKSTART.md) and parts of `docs/`.
